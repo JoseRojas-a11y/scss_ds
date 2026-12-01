@@ -1,0 +1,49 @@
+@use 'sass:map';
+@use '../tokens' as *;
+@use 'functions' as *;
+
+$breakpoints: (
+  'sm': 640px,
+  'md': 768px,
+  'lg': 1024px,
+  'xl': 1280px,
+);
+
+/// Apply typography size, weight, and line-height tokens.
+@mixin text-style($size, $weight: 'regular', $leading: 'normal') {
+  font-size: font-size($size);
+  font-weight: map-deep-get($font-weights, $weight);
+  line-height: map-deep-get($line-heights, $leading);
+}
+
+/// Flex container centered on both axes with tokenized gap.
+@mixin flex-center($gap: 2) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: space($gap);
+}
+
+/// Apply elevation shadow token.
+@mixin elevation($level: 'sm') {
+  box-shadow: map-deep-get($shadows, $level);
+}
+
+/// Mobile-first media query helper using $breakpoints.
+@mixin respond-to($breakpoint) {
+  $min-width: map-deep-get($breakpoints, $breakpoint);
+
+  @media (min-width: $min-width) {
+    @content;
+  }
+}
+
+/// Parameterized button color variant using semantic CSS custom property names.
+@mixin button-variant($bg-var, $text-var, $hover-var) {
+  background-color: theme-var($bg-var);
+  color: theme-var($text-var);
+
+  &:hover:not(:disabled) {
+    background-color: theme-var($hover-var);
+  }
+}

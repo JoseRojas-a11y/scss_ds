@@ -1,0 +1,31 @@
+{
+  "name": "scss-ds",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema de Diseño Corporativo Multi-Marca basado en Dart Sass (SCSS) con theming dinámico y validación WCAG AA.",
+  "scripts": {
+    "build": "node build/wcag-validator.js && webpack --mode production",
+    "build:dev": "webpack --mode development --watch",
+    "validate:wcag": "node build/wcag-validator.js",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build -o storybook-static",
+    "test": "jest",
+    "test:coverage": "jest --coverage"
+  },
+  "devDependencies": {
+    "@storybook/addon-essentials": "^8.6.0",
+    "@storybook/addon-webpack5-compiler-swc": "^2.0.0",
+    "@storybook/html": "^8.6.0",
+    "@storybook/html-webpack5": "^8.6.0",
+    "css-loader": "^7.1.2",
+    "css-minimizer-webpack-plugin": "^7.0.0",
+    "jest": "^29.7.0",
+    "mini-css-extract-plugin": "^2.9.1",
+    "sass": "^1.77.0",
+    "sass-loader": "^16.0.0",
+    "storybook": "^8.6.0",
+    "style-loader": "^4.0.0",
+    "webpack": "^5.95.0",
+    "webpack-cli": "^5.1.4"
+  }
+}

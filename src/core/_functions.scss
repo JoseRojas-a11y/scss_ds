@@ -1,0 +1,92 @@
+@use 'sass:color';
+@use 'sass:map';
+@use 'sass:math';
+@use 'sass:meta';
+@use '../tokens' as *;
+
+/// Safely traverse nested maps and throw a descriptive error if any key is missing.
+@function map-deep-get($map, $keys...) {
+  $current: $map;
+
+  @each $key in $keys {
+    @if meta.type-of($current) != 'map' {
+      @error 'map-deep-get: Expected a map before accessing key "#{$key}", got #{meta.type-of($current)}.';
+    }
+
+    @if not map.has-key($current, $key) {
+      @error 'map-deep-get: Key "#{$key}" was not found. Available keys: #{map.keys($current)}.';
+    }
+
+    $current: map.get($current, $key);
+  }
+
+  @return $current;
+}
+
+/// Alias for safe nested token lookup.
+@function token($map, $keys...) {
+  @return map-deep-get($map, $keys...);
+}
+
+/// Convert pixel number (unitless or px) to rem.
+@function rem($px, $base: 16) {
+  $value: $px;
+  @if not math.is-unitless($px) {
+    $value: math.div($px, 1px);
+  }
+
+  $base-value: $base;
+  @if not math.is-unitless($base) {
+    $base-value: math.div($base, 1px);
+  }
+
+  @return math.div($value, $base-value) * 1rem;
+}
+
+/// Return spacing token from $spacing-scale.
+@function space($key) {
+  @return map-deep-get($spacing-scale, $key);
+}
+
+/// Return font-size token from $typography-scale.
+@function font-size($key) {
+  @return map-deep-get($typography-scale, $key);
+}
+
+/// Return border-radius token from $radii.
+@function radius($key) {
+  @return map-deep-get($radii, $key);
+}
+
+/// Return semantic CSS custom property reference.
+@function theme-var($name) {
+  @return var(--ds-#{$name});
+}
+
+@function -linearize-channel($channel) {
+  $normalized: math.div($channel, 255);
+
+  @if $normalized <= 0.04045 {
+    @return math.div($normalized, 12.92);
+  }
+
+  @return math.pow(math.div($normalized + 0.055, 1.055), 2.4);
+}
+
+@function -relative-luminance($c) {
+  $r: -linearize-channel(color.channel($c, 'red', $space: rgb));
+  $g: -linearize-channel(color.channel($c, 'green', $space: rgb));
+  $b: -linearize-channel(color.channel($c, 'blue', $space: rgb));
+
+  @return (0.2126 * $r) + (0.7152 * $g) + (0.0722 * $b);
+}
+
+/// Calculate WCAG 2.x contrast ratio between two colors.
+@function contrast-ratio($color1, $color2) {
+  $l1: -relative-luminance($color1);
+  $l2: -relative-luminance($color2);
+  $lighter: math.max($l1, $l2);
+  $darker: math.min($l1, $l2);
+
+  @return math.div($lighter + 0.05, $darker + 0.05);
+}

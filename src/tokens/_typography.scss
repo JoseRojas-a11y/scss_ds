@@ -1,0 +1,28 @@
+// Modular scale (ratio 1.25 around base 1rem)
+$typography-scale: (
+  'xs': 0.64rem,
+  'sm': 0.8rem,
+  'base': 1rem,
+  'lg': 1.25rem,
+  'xl': 1.563rem,
+  '2xl': 1.953rem,
+  '3xl': 2.441rem,
+);
+
+$font-families: (
+  'sans': ('Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif),
+  'mono': ('JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace),
+);
+
+$font-weights: (
+  'regular': 400,
+  'medium': 500,
+  'semibold': 600,
+  'bold': 700,
+);
+
+$line-heights: (
+  'tight': 1.25,
+  'normal': 1.5,
+  'relaxed': 1.75,
+);

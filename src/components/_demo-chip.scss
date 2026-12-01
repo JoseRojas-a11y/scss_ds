@@ -1,0 +1,55 @@
+@use '../core' as *;
+
+.ds-demo-chip {
+  @extend %ds-reset;
+  @extend %ds-interactive;
+  @extend %ds-focus-ring;
+  @include text-style(sm, medium);
+  @include flex-center(1);
+
+  padding: space(1) space(3);
+  border-radius: radius(full);
+  border: 1px solid theme-var('border-default');
+  background-color: theme-var('bg-subtle');
+  color: theme-var('text-primary');
+  user-select: none;
+
+  &:hover:not(:disabled):not(.ds-demo-chip--disabled) {
+    border-color: theme-var('border-strong');
+  }
+
+  &--neutral {
+    background-color: theme-var('bg-subtle');
+    color: theme-var('text-primary');
+    border-color: theme-var('border-default');
+  }
+
+  &--primary {
+    @include button-variant('action-primary', 'action-primary-text', 'action-primary-hover');
+    border-color: transparent;
+  }
+
+  &--success {
+    background-color: theme-var('status-success-bg');
+    color: theme-var('status-success-text');
+    border-color: transparent;
+  }
+
+  &--warning {
+    background-color: theme-var('status-warning-bg');
+    color: theme-var('status-warning-text');
+    border-color: transparent;
+  }
+
+  &--danger {
+    background-color: theme-var('status-danger-bg');
+    color: theme-var('status-danger-text');
+    border-color: transparent;
+  }
+
+  &:disabled,
+  &--disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}

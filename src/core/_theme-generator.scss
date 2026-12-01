@@ -1,0 +1,46 @@
+@use 'sass:map';
+@use '../tokens' as *;
+
+$default-theme: map.get($themes, 'light');
+
+:root {
+  @each $name, $value in $font-families {
+    --ds-font-#{$name}: #{$value};
+  }
+
+  @each $name, $value in $typography-scale {
+    --ds-text-#{$name}: #{$value};
+  }
+
+  @each $name, $value in $font-weights {
+    --ds-font-weight-#{$name}: #{$value};
+  }
+
+  @each $name, $value in $line-heights {
+    --ds-leading-#{$name}: #{$value};
+  }
+
+  @each $name, $value in $spacing-scale {
+    --ds-space-#{$name}: #{$value};
+  }
+
+  @each $name, $value in $radii {
+    --ds-radius-#{$name}: #{$value};
+  }
+
+  @each $name, $value in $shadows {
+    --ds-shadow-#{$name}: #{$value};
+  }
+
+  @each $token-name, $value in $default-theme {
+    --ds-#{$token-name}: #{$value};
+  }
+}
+
+@each $theme-name, $tokens in $themes {
+  [data-theme='#{$theme-name}'] {
+    @each $token-name, $value in $tokens {
+      --ds-#{$token-name}: #{$value};
+    }
+  }
+}
