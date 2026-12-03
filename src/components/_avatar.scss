@@ -1,0 +1,121 @@
+@use 'sass:map';
+@use '../core' as *;
+
+// Avatar — user image or initials, with optional presence indicator.
+// Sizes and statuses are declared as maps and expanded with @each, so the
+// component holds no hand-repeated size or color blocks.
+
+$avatar-sizes: (
+  'sm': (
+    'box': 8,
+    'text': 'xs',
+    'status': 2,
+  ),
+  'md': (
+    'box': 10,
+    'text': 'sm',
+    'status': 3,
+  ),
+  'lg': (
+    'box': 12,
+    'text': 'base',
+    'status': 3,
+  ),
+  'xl': (
+    'box': 16,
+    'text': 'xl',
+    'status': 4,
+  ),
+);
+
+// Presence status -> semantic theme token.
+$avatar-statuses: (
+  'online': 'status-success-text',
+  'busy': 'status-danger-text',
+  'offline': 'border-strong',
+);
+
+/// Apply the box, typography and status-dot dimensions of one size entry.
+@mixin avatar-size($size) {
+  $cfg: map-deep-get($avatar-sizes, $size);
+
+  width: space(map.get($cfg, 'box'));
+  height: space(map.get($cfg, 'box'));
+  @include text-style(map.get($cfg, 'text'), semibold, tight);
+
+  .ds-avatar__status {
+    width: space(map.get($cfg, 'status'));
+    height: space(map.get($cfg, 'status'));
+  }
+}
+
+.ds-avatar {
+  // @extend justified: shared box-model/font reset used by every component.
+  @extend %ds-reset;
+  @include flex-center(0);
+  @include avatar-size(md);
+
+  position: relative;
+  flex-shrink: 0;
+  border-radius: radius(full);
+  // action-primary / action-primary-text is a WCAG-validated pair in every theme,
+  // so initials are guaranteed AA contrast for any present or future brand.
+  background-color: theme-var('action-primary');
+  color: theme-var('action-primary-text');
+  text-transform: uppercase;
+  user-select: none;
+
+  &--rounded {
+    border-radius: radius(md);
+  }
+
+  @each $size, $cfg in $avatar-sizes {
+    &--#{$size} {
+      @include avatar-size($size);
+    }
+  }
+
+  &__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+  }
+
+  &__initials {
+    line-height: 1;
+  }
+
+  &__status {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    border: 2px solid theme-var('bg-surface');
+    border-radius: radius(full);
+
+    @each $status, $token in $avatar-statuses {
+      &--#{$status} {
+        background-color: theme-var($token);
+      }
+    }
+  }
+
+  &--rounded &__status {
+    transform: translate(25%, 25%);
+  }
+}
+
+// Overlapping stack of avatars.
+.ds-avatar-group {
+  display: inline-flex;
+  align-items: center;
+
+  > .ds-avatar {
+    box-shadow: 0 0 0 2px theme-var('bg-surface');
+  }
+
+  > .ds-avatar + .ds-avatar {
+    margin-left: calc(-1 * #{space(2)});
+  }
+}

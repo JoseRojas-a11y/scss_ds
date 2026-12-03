@@ -1,0 +1,136 @@
+@use '../core' as *;
+
+// Dropdown — trigger button + floating contextual menu.
+// Open state is driven by the `.ds-dropdown--open` modifier (toggled by JS),
+// and the trigger mirrors it through `aria-expanded` for assistive tech.
+
+.ds-dropdown {
+  position: relative;
+  display: inline-block;
+
+  &__trigger {
+    // @extend justified: reset, interaction transitions and focus ring are shared
+    // verbatim by every interactive control of the system (one grouped selector).
+    @extend %ds-reset;
+    @extend %ds-interactive;
+    @extend %ds-focus-ring;
+    @include text-style(sm, medium);
+    @include flex-center(2);
+
+    padding: space(2) space(4);
+    border: 1px solid theme-var('border-default');
+    border-radius: radius(md);
+    background-color: theme-var('bg-surface');
+    color: theme-var('text-primary');
+
+    &:hover:not(:disabled) {
+      border-color: theme-var('border-strong');
+      background-color: theme-var('bg-subtle');
+    }
+
+    &[aria-expanded='true'] {
+      border-color: theme-var('action-primary');
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+  }
+
+  &__chevron {
+    display: inline-block;
+    width: space(2);
+    height: space(2);
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 150ms ease;
+  }
+
+  &__trigger[aria-expanded='true'] &__chevron {
+    transform: translateY(2px) rotate(-135deg);
+  }
+
+  &__menu {
+    // @extend justified: the floating panel is a surface identical to Card/Modal.
+    @extend %ds-reset;
+    @extend %ds-surface-card;
+    @include elevation(md);
+
+    position: absolute;
+    top: calc(100% + #{space(1)});
+    left: 0;
+    z-index: 50;
+    display: none;
+    min-width: 12rem;
+    padding: space(1);
+    list-style: none;
+  }
+
+  &--open &__menu {
+    display: block;
+  }
+
+  &--align-end &__menu {
+    right: 0;
+    left: auto;
+  }
+
+  &__label {
+    @include text-style(xs, semibold, tight);
+
+    padding: space(2) space(3) space(1);
+    color: theme-var('text-secondary');
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  &__item {
+    @extend %ds-reset;
+    @extend %ds-interactive;
+    @extend %ds-focus-ring;
+    @include text-style(sm);
+
+    display: flex;
+    align-items: center;
+    gap: space(2);
+    width: 100%;
+    padding: space(2) space(3);
+    border: 0;
+    border-radius: radius(sm);
+    background-color: transparent;
+    color: theme-var('text-primary');
+    text-align: left;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      background-color: theme-var('bg-subtle');
+    }
+
+    &--danger {
+      color: theme-var('status-danger-text');
+
+      &:hover,
+      &:focus-visible {
+        background-color: theme-var('status-danger-bg');
+      }
+    }
+
+    &:disabled,
+    &[aria-disabled='true'] {
+      background-color: transparent;
+      color: theme-var('text-secondary');
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  &__separator {
+    height: 1px;
+    margin: space(1) 0;
+    border: 0;
+    background-color: theme-var('border-default');
+  }
+}
