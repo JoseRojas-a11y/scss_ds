@@ -137,11 +137,7 @@
   @media (max-width: 640px) {
     padding: space(2);
 
-    &__dialog,
-    &--sm &__dialog,
-    &--md &__dialog,
-    &--lg &__dialog {
-      max-width: none;
+    &__dialog {
       max-height: calc(100vh - #{space(4)});
     }
 
