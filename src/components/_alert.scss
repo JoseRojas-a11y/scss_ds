@@ -1,0 +1,94 @@
+@use '../core' as *;
+
+.ds-alert {
+  @extend %ds-reset;
+  @include flex-center(3);
+  width: 100%;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: space(4);
+  border: 1px solid theme-var('border-default');
+  border-radius: radius(md);
+  background-color: theme-var('bg-subtle');
+  color: theme-var('text-primary');
+
+  &__indicator {
+    width: 0.75rem;
+    height: 0.75rem;
+    flex: 0 0 0.75rem;
+    margin-top: 0.25rem;
+    border-radius: radius(full);
+    background-color: theme-var('action-primary');
+  }
+
+  &__content {
+    min-width: 0;
+    flex: 1;
+  }
+
+  &__title {
+    @include text-style(base, semibold, tight);
+    margin-bottom: space(1);
+  }
+
+  &__message {
+    @include text-style(sm, regular, normal);
+  }
+
+  &__close {
+    @extend %ds-reset;
+    @extend %ds-interactive;
+    @extend %ds-focus-ring;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: radius(full);
+    background: transparent;
+    color: inherit;
+    font-size: font-size(lg);
+
+    &:hover {
+      border-color: currentColor;
+    }
+  }
+
+  &--info {
+    background-color: theme-var('bg-subtle');
+    color: theme-var('text-primary');
+    border-color: theme-var('border-strong');
+  }
+
+  &--success {
+    background-color: theme-var('status-success-bg');
+    color: theme-var('status-success-text');
+    border-color: transparent;
+  }
+
+  &--warning {
+    background-color: theme-var('status-warning-bg');
+    color: theme-var('status-warning-text');
+    border-color: transparent;
+  }
+
+  &--danger {
+    background-color: theme-var('status-danger-bg');
+    color: theme-var('status-danger-text');
+    border-color: transparent;
+  }
+
+  &--success &__indicator {
+    background-color: theme-var('status-success-text');
+  }
+
+  &--warning &__indicator {
+    background-color: theme-var('status-warning-text');
+  }
+
+  &--danger &__indicator {
+    background-color: theme-var('status-danger-text');
+  }
+}
