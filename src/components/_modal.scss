@@ -1,0 +1,155 @@
+@use '../core' as *;
+
+.ds-modal {
+  @extend %ds-reset;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: space(4);
+
+  &[hidden] {
+    display: none;
+  }
+
+  &__backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: theme-var('text-primary');
+    opacity: 0.55;
+  }
+
+  &__dialog {
+    @extend %ds-surface-card;
+    @extend %ds-focus-ring;
+    @include elevation(lg);
+    position: relative;
+    width: 100%;
+    max-width: 36rem;
+    max-height: calc(100vh - #{space(8)});
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    &:focus {
+      outline-offset: 2px;
+    }
+  }
+
+  &--sm &__dialog {
+    max-width: 20rem;
+  }
+
+  &--md &__dialog {
+    max-width: 36rem;
+  }
+
+  &--lg &__dialog {
+    max-width: 48rem;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: space(4);
+    padding: space(4) space(5);
+    border-bottom: 1px solid theme-var('border-default');
+  }
+
+  &__title {
+    @include text-style(lg, semibold, tight);
+    color: theme-var('text-primary');
+  }
+
+  &__close {
+    @extend %ds-reset;
+    @extend %ds-interactive;
+    @extend %ds-focus-ring;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex: 0 0 2.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    border: 1px solid theme-var('border-default');
+    border-radius: radius(full);
+    background-color: theme-var('bg-subtle');
+    color: theme-var('text-primary');
+    position: relative;
+    font-size: 0;
+    line-height: 0;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0.625rem;
+      height: 2px;
+      border-radius: radius(full);
+      background-color: currentColor;
+    }
+
+    &::before {
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    &::after {
+      transform: translate(-50%, -50%) rotate(-45deg);
+    }
+
+    &:hover {
+      border-color: theme-var('border-strong');
+      background-color: theme-var('bg-surface');
+    }
+  }
+
+  &__body {
+    @include text-style(base, regular, normal);
+    min-height: 0;
+    overflow-y: auto;
+    padding: space(5);
+    color: theme-var('text-primary');
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: space(3);
+    padding: space(4) space(5);
+    border-top: 1px solid theme-var('border-default');
+  }
+
+  @include respond-to(md) {
+    &__dialog {
+      max-height: calc(100vh - #{space(16)});
+    }
+  }
+
+  @media (max-width: 640px) {
+    padding: space(2);
+
+    &__dialog,
+    &--sm &__dialog,
+    &--md &__dialog,
+    &--lg &__dialog {
+      max-width: none;
+      max-height: calc(100vh - #{space(4)});
+    }
+
+    &__header,
+    &__body,
+    &__footer {
+      padding-left: space(4);
+      padding-right: space(4);
+    }
+  }
+}

@@ -1,0 +1,52 @@
+@use '../core' as *;
+
+.ds-tabs {
+  @extend %ds-reset;
+  width: 100%;
+  color: theme-var('text-primary');
+
+  &__list {
+    display: flex;
+    align-items: flex-end;
+    gap: space(1);
+    overflow-x: auto;
+    border-bottom: 1px solid theme-var('border-default');
+  }
+
+  &__tab {
+    @extend %ds-reset;
+    @extend %ds-interactive;
+    @extend %ds-focus-ring;
+    @include text-style(sm, semibold, normal);
+    position: relative;
+    flex: 0 0 auto;
+    padding: space(3) space(4);
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: theme-var('text-secondary');
+
+    &:hover {
+      color: theme-var('text-primary');
+      background-color: theme-var('bg-subtle');
+    }
+
+    &[aria-selected='true'] {
+      border-bottom-color: theme-var('action-primary');
+      color: theme-var('text-primary');
+    }
+  }
+
+  &__panels {
+    padding-top: space(4);
+  }
+
+  &__panel {
+    @include text-style(base, regular, normal);
+    color: theme-var('text-primary');
+
+    &[hidden] {
+      display: none;
+    }
+  }
+}
