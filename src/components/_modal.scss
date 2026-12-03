@@ -71,14 +71,38 @@
     width: 2.25rem;
     height: 2.25rem;
     flex: 0 0 2.25rem;
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
+    margin: 0;
+    padding: 0;
     border: 1px solid theme-var('border-default');
     border-radius: radius(full);
     background-color: theme-var('bg-subtle');
     color: theme-var('text-primary');
-    font-size: font-size(lg);
+    position: relative;
+    font-size: 0;
+    line-height: 0;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0.625rem;
+      height: 2px;
+      border-radius: radius(full);
+      background-color: currentColor;
+    }
+
+    &::before {
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+
+    &::after {
+      transform: translate(-50%, -50%) rotate(-45deg);
+    }
 
     &:hover {
       border-color: theme-var('border-strong');
