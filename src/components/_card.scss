@@ -1,0 +1,97 @@
+@use '../core' as *;
+
+// Card — superficie contenedora con media, header, body y footer opcionales.
+// Variante: --elevated (sombra md)
+//
+// Placeholders justificados:
+//   %ds-reset        → normaliza box-sizing, márgenes y familia tipográfica.
+//   %ds-surface-card → fondo de superficie + borde + radio semánticos.
+//   (%ds-focus-ring y %ds-interactive no aplican: la card no es interactiva;
+//    si en el futuro se vuelve clicable, se añaden en su propia variante.)
+.ds-card {
+  @extend %ds-reset;
+  @extend %ds-surface-card;
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  // Acepta tanto <img> como un SVG inline (útil para placeholders temáticos
+  // que heredan el color con `currentColor`).
+  &__media {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-color: theme-var('bg-subtle');
+    color: theme-var('text-secondary');
+    border-bottom: 1px solid theme-var('border-default');
+    overflow: hidden;
+
+    > img,
+    > svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: space(1);
+    padding: space(4) space(4) space(2);
+  }
+
+  // El <h3> del título y el <p> del subtítulo traen márgenes por defecto del
+  // navegador: se reutiliza %ds-reset para neutralizarlos de forma idiomática.
+  &__title {
+    @extend %ds-reset;
+
+    @include text-style('lg', 'semibold', 'tight');
+    color: theme-var('text-primary');
+  }
+
+  &__subtitle {
+    @extend %ds-reset;
+
+    @include text-style('sm', 'regular', 'normal');
+    color: theme-var('text-secondary');
+  }
+
+  &__body {
+    @include text-style('base', 'regular', 'relaxed');
+
+    padding: space(2) space(4) space(4);
+    color: theme-var('text-secondary');
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: space(2);
+    padding: space(3) space(4);
+    border-top: 1px solid theme-var('border-default');
+    background-color: theme-var('bg-subtle');
+  }
+
+  // --- Variante elevada -----------------------------------------------------
+  &--elevated {
+    @include elevation('md');
+
+    border-color: transparent;
+  }
+
+  // --- Ajuste responsive de la superficie -----------------------------------
+  @include respond-to('md') {
+    &__header {
+      padding: space(5) space(5) space(2);
+    }
+
+    &__body {
+      padding: space(2) space(5) space(5);
+    }
+  }
+}
