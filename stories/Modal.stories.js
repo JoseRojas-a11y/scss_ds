@@ -1,80 +1,162 @@
+let modalInstanceCounter = 0;
+
+const EXTRA_PARAGRAPHS = [
+  'Este bloque de contenido extiende la altura del diálogo para demostrar el desplazamiento vertical dentro de .ds-modal__body manteniendo visibles el encabezado y el pie de acciones.',
+  'Los espaciados, bordes y tipografía provienen exclusivamente de tokens semánticos del DSL, adaptándose automáticamente a los temas light, dark, brand-alt y brand-emerald.',
+  'En vistas pequeñas el diálogo ocupa el ancho disponible sin desbordarse, mientras que en vistas amplias respeta el límite de cada variante (20rem, 36rem y 48rem).',
+  'La navegación por teclado mantiene atrapado el foco entre el botón de cierre, Cancelar y Confirmar, y permite cerrar el diálogo con la tecla Escape.',
+];
+
+function buildModalElement({
+  title,
+  size,
+  body,
+  longContent = false,
+  open = false,
+  inline = false,
+}) {
+  modalInstanceCounter += 1;
+  const instanceId = `ds-modal-${modalInstanceCounter}`;
+  const titleId = `${instanceId}-title`;
+
+  const modal = document.createElement('div');
+  modal.id = instanceId;
+  modal.className = `ds-modal ds-modal--${size}`;
+  if (inline) {
+    modal.classList.add('ds-modal--inline');
+  }
+  modal.hidden = !open && !inline;
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'ds-modal__backdrop';
+  backdrop.setAttribute('aria-hidden', 'true');
+
+  const dialog = document.createElement('section');
+  dialog.className = 'ds-modal__dialog';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', inline ? 'false' : 'true');
+  dialog.setAttribute('aria-labelledby', titleId);
+  dialog.tabIndex = -1;
+
+  const header = document.createElement('header');
+  header.className = 'ds-modal__header';
+
+  const heading = document.createElement('h2');
+  heading.className = 'ds-modal__title';
+  heading.id = titleId;
+  heading.textContent = title;
+
+  const closeButton = document.createElement('button');
+  closeButton.type = 'button';
+  closeButton.className = 'ds-modal__close';
+  closeButton.setAttribute('aria-label', 'Cerrar modal');
+  closeButton.textContent = '×';
+
+  const bodyEl = document.createElement('div');
+  bodyEl.className = 'ds-modal__body';
+
+  const mainParagraph = document.createElement('p');
+  mainParagraph.textContent = body;
+  bodyEl.appendChild(mainParagraph);
+
+  if (longContent) {
+    for (const text of EXTRA_PARAGRAPHS) {
+      const extraParagraph = document.createElement('p');
+      extraParagraph.style.marginTop = '0.75rem';
+      extraParagraph.textContent = text;
+      bodyEl.appendChild(extraParagraph);
+    }
+  }
+
+  const footer = document.createElement('footer');
+  footer.className = 'ds-modal__footer';
+
+  const cancelButton = document.createElement('button');
+  cancelButton.type = 'button';
+  cancelButton.className = 'ds-demo-chip';
+  cancelButton.textContent = 'Cancelar';
+
+  const confirmButton = document.createElement('button');
+  confirmButton.type = 'button';
+  confirmButton.className = 'ds-demo-chip ds-demo-chip--primary';
+  confirmButton.textContent = 'Confirmar';
+
+  header.append(heading, closeButton);
+  footer.append(cancelButton, confirmButton);
+  dialog.append(header, bodyEl, footer);
+  modal.append(backdrop, dialog);
+
+  return {
+    modal,
+    backdrop,
+    closeButton,
+    cancelButton,
+    confirmButton,
+  };
+}
+
 export default {
   title: 'Components/Modal',
   tags: ['autodocs'],
   argTypes: {
-    title: { control: 'text', description: 'Título del modal' },
+    title: {
+      control: 'text',
+      description: 'Título visible del diálogo',
+    },
     size: {
       control: { type: 'select' },
       options: ['sm', 'md', 'lg'],
-      description: 'Ancho del diálogo',
+      description: 'Ancho máximo del diálogo (20rem, 36rem o 48rem)',
+    },
+    open: {
+      control: 'boolean',
+      description: 'Mantiene el modal abierto para probar cambios en Controls en vivo',
+    },
+    body: {
+      control: 'text',
+      description: 'Contenido principal del cuerpo del modal',
+    },
+    longContent: {
+      control: 'boolean',
+      description: 'Agrega contenido extenso para demostrar el scroll vertical',
     },
   },
   args: {
     title: 'Confirmar cambios',
     size: 'md',
+    open: false,
+    body: 'Los cambios se aplicarán al sistema de diseño actual.',
+    longContent: false,
   },
-  render: ({ title, size }) => {
+  render: ({ title, size, open, body, longContent }) => {
     const wrapper = document.createElement('div');
     wrapper.className = 'ds-modal-story';
 
     const openButton = document.createElement('button');
     openButton.type = 'button';
     openButton.className = 'ds-demo-chip ds-demo-chip--primary';
-    openButton.textContent = 'Abrir modal';
+    openButton.textContent = `Abrir modal (${size.toUpperCase()})`;
 
-    const modal = document.createElement('div');
-    modal.className = `ds-modal ds-modal--${size}`;
-    modal.hidden = true;
+    const { modal, backdrop, closeButton, cancelButton, confirmButton } = buildModalElement({
+      title,
+      size,
+      body,
+      longContent,
+      open,
+    });
 
-    const backdrop = document.createElement('div');
-    backdrop.className = 'ds-modal__backdrop';
-    backdrop.setAttribute('aria-hidden', 'true');
-
-    const dialog = document.createElement('section');
-    dialog.className = 'ds-modal__dialog';
-    dialog.setAttribute('role', 'dialog');
-    dialog.setAttribute('aria-modal', 'true');
-    dialog.setAttribute('aria-labelledby', 'ds-modal-title');
-    dialog.tabIndex = -1;
-
-    const header = document.createElement('header');
-    header.className = 'ds-modal__header';
-
-    const heading = document.createElement('h2');
-    heading.className = 'ds-modal__title';
-    heading.id = 'ds-modal-title';
-    heading.textContent = title;
-
-    const closeButton = document.createElement('button');
-    closeButton.type = 'button';
-    closeButton.className = 'ds-modal__close';
-    closeButton.setAttribute('aria-label', 'Cerrar modal');
-    closeButton.textContent = '×';
-
-    const body = document.createElement('div');
-    body.className = 'ds-modal__body';
-    body.innerHTML =
-      '<p>Los cambios se aplicarán al sistema de diseño actual.</p>' +
-      '<p>Este área tiene scroll vertical cuando su contenido supera la altura disponible.</p>';
-
-    const footer = document.createElement('footer');
-    footer.className = 'ds-modal__footer';
-    const cancelButton = document.createElement('button');
-    cancelButton.type = 'button';
-    cancelButton.className = 'ds-demo-chip';
-    cancelButton.textContent = 'Cancelar';
-    const confirmButton = document.createElement('button');
-    confirmButton.type = 'button';
-    confirmButton.className = 'ds-demo-chip ds-demo-chip--primary';
-    confirmButton.textContent = 'Confirmar';
+    openButton.setAttribute('aria-controls', modal.id);
+    openButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) {
+      openButton.inert = true;
+    }
 
     let previousFocus = null;
 
     const closeModal = () => {
       modal.hidden = true;
       openButton.inert = false;
-      openButton.removeAttribute('aria-expanded');
-      openButton.removeAttribute('aria-controls');
+      openButton.setAttribute('aria-expanded', 'false');
       if (previousFocus) previousFocus.focus();
     };
 
@@ -83,8 +165,6 @@ export default {
       modal.hidden = false;
       openButton.inert = true;
       openButton.setAttribute('aria-expanded', 'true');
-      openButton.setAttribute('aria-controls', 'ds-modal-example');
-      modal.id = 'ds-modal-example';
       closeButton.focus();
     };
 
@@ -120,10 +200,6 @@ export default {
       }
     });
 
-    header.append(heading, closeButton);
-    footer.append(cancelButton, confirmButton);
-    dialog.append(header, body, footer);
-    modal.append(backdrop, dialog);
     wrapper.append(openButton, modal);
     return wrapper;
   },
@@ -137,4 +213,38 @@ export const Small = {
 
 export const Large = {
   args: { title: 'Configuración avanzada', size: 'lg' },
+};
+
+export const WithScroll = {
+  args: {
+    title: 'Términos y condiciones',
+    size: 'md',
+    longContent: true,
+  },
+};
+
+export const AllSizes = {
+  render: () => {
+    const container = document.createElement('div');
+    container.style.display = 'grid';
+    container.style.gap = '1.5rem';
+
+    const sizes = [
+      { size: 'sm', title: 'Small (20rem / 320px)', body: 'Diálogo compacto para confirmaciones rápidas.' },
+      { size: 'md', title: 'Medium (36rem / 576px)', body: 'Tamaño estándar para formularios o mensajes breves.' },
+      { size: 'lg', title: 'Large (48rem / 768px)', body: 'Diálogo amplio para configuraciones detalladas o tablas.' },
+    ];
+
+    for (const item of sizes) {
+      const { modal } = buildModalElement({
+        title: item.title,
+        size: item.size,
+        body: item.body,
+        inline: true,
+      });
+      container.appendChild(modal);
+    }
+
+    return container;
+  },
 };

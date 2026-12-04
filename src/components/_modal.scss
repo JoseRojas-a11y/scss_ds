@@ -8,10 +8,26 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: space(4);
+  padding: space(2);
+
+  @include respond-to(sm) {
+    padding: space(4);
+  }
 
   &[hidden] {
     display: none;
+  }
+
+  &--inline {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    padding: 0;
+    justify-content: flex-start;
+
+    .ds-modal__backdrop {
+      display: none;
+    }
   }
 
   &__backdrop {
@@ -28,10 +44,18 @@
     position: relative;
     width: 100%;
     max-width: 36rem;
-    max-height: calc(100vh - #{space(8)});
+    max-height: calc(100vh - #{space(4)});
     display: flex;
     flex-direction: column;
     overflow: hidden;
+
+    @include respond-to(sm) {
+      max-height: calc(100vh - #{space(8)});
+    }
+
+    @include respond-to(md) {
+      max-height: calc(100vh - #{space(16)});
+    }
 
     &:focus {
       outline-offset: 2px;
@@ -55,8 +79,12 @@
     align-items: center;
     justify-content: space-between;
     gap: space(4);
-    padding: space(4) space(5);
+    padding: space(4);
     border-bottom: 1px solid theme-var('border-default');
+
+    @include respond-to(sm) {
+      padding: space(4) space(5);
+    }
   }
 
   &__title {
@@ -68,9 +96,9 @@
     @extend %ds-reset;
     @extend %ds-interactive;
     @extend %ds-focus-ring;
-    width: 2.25rem;
-    height: 2.25rem;
-    flex: 0 0 2.25rem;
+    width: rem(36);
+    height: rem(36);
+    flex: 0 0 rem(36);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -90,7 +118,7 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 0.625rem;
+      width: rem(10);
       height: 2px;
       border-radius: radius(full);
       background-color: currentColor;
@@ -114,8 +142,12 @@
     @include text-style(base, regular, normal);
     min-height: 0;
     overflow-y: auto;
-    padding: space(5);
+    padding: space(4);
     color: theme-var('text-primary');
+
+    @include respond-to(sm) {
+      padding: space(5);
+    }
   }
 
   &__footer {
@@ -124,28 +156,11 @@
     align-items: center;
     flex-wrap: wrap;
     gap: space(3);
-    padding: space(4) space(5);
+    padding: space(4);
     border-top: 1px solid theme-var('border-default');
-  }
 
-  @include respond-to(md) {
-    &__dialog {
-      max-height: calc(100vh - #{space(16)});
-    }
-  }
-
-  @media (max-width: 640px) {
-    padding: space(2);
-
-    &__dialog {
-      max-height: calc(100vh - #{space(4)});
-    }
-
-    &__header,
-    &__body,
-    &__footer {
-      padding-left: space(4);
-      padding-right: space(4);
+    @include respond-to(sm) {
+      padding: space(4) space(5);
     }
   }
 }
