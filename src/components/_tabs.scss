@@ -20,29 +20,60 @@
     @include text-style(sm, semibold, normal);
     position: relative;
     flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
     padding: space(3) space(4);
     border: 0;
     border-bottom: 2px solid transparent;
+    border-radius: radius(sm) radius(sm) 0 0;
     background: transparent;
     color: theme-var('text-secondary');
 
-    &:hover {
+    &:hover:not(:disabled) {
       color: theme-var('text-primary');
       background-color: theme-var('bg-subtle');
     }
 
     &[aria-selected='true'] {
       border-bottom-color: theme-var('action-primary');
-      color: theme-var('text-primary');
+      color: theme-var('action-primary');
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
   }
 
+  &--pills &__list {
+    gap: space(2);
+    border-bottom: 0;
+  }
+
+  &--pills &__tab {
+    border-bottom: 0;
+    border-radius: radius(full);
+    padding: space(2) space(4);
+
+    &[aria-selected='true'] {
+      background-color: theme-var('action-primary');
+      color: theme-var('action-primary-text');
+    }
+  }
+
+  &--full-width &__tab {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+
   &__panels {
-    padding-top: space(4);
+    margin-top: space(3);
   }
 
   &__panel {
+    @extend %ds-surface-card;
     @include text-style(base, regular, normal);
+    padding: space(4);
     color: theme-var('text-primary');
 
     &[hidden] {

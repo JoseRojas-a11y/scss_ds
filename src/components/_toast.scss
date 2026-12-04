@@ -39,6 +39,16 @@ $toast-positions: (
     'right': space(4),
     'direction': column-reverse,
   ),
+  'top-left': (
+    'top': space(4),
+    'left': space(4),
+    'direction': column,
+  ),
+  'bottom-left': (
+    'bottom': space(4),
+    'left': space(4),
+    'direction': column-reverse,
+  ),
 );
 
 // Stacking region that anchors toasts to a viewport corner.
@@ -61,7 +71,7 @@ $toast-positions: (
     &--#{$position} {
       flex-direction: map.get($cfg, 'direction');
 
-      @each $side in ('top', 'right', 'bottom') {
+      @each $side in ('top', 'right', 'bottom', 'left') {
         @if map.has-key($cfg, $side) {
           #{$side}: map.get($cfg, $side);
         }

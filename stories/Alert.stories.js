@@ -1,3 +1,54 @@
+const VARIANT_ICONS = {
+  info: 'i',
+  success: '✓',
+  warning: '!',
+  danger: '✕',
+};
+
+function buildAlert({ variant, title, message, dismissible, onDismiss }) {
+  const alert = document.createElement('div');
+  alert.className = `ds-alert ds-alert--${variant}`;
+  alert.setAttribute('role', variant === 'info' ? 'status' : 'alert');
+  alert.setAttribute('aria-live', variant === 'info' ? 'polite' : 'assertive');
+
+  const indicator = document.createElement('span');
+  indicator.className = 'ds-alert__indicator';
+  indicator.setAttribute('aria-hidden', 'true');
+  indicator.textContent = VARIANT_ICONS[variant] || 'i';
+
+  const content = document.createElement('div');
+  content.className = 'ds-alert__content';
+
+  const heading = document.createElement('div');
+  heading.className = 'ds-alert__title';
+  heading.textContent = title;
+
+  const description = document.createElement('div');
+  description.className = 'ds-alert__message';
+  description.textContent = message;
+
+  content.append(heading, description);
+  alert.append(indicator, content);
+
+  if (dismissible) {
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'ds-alert__close';
+    close.setAttribute('aria-label', 'Cerrar alerta');
+    close.textContent = '×';
+    close.addEventListener('click', () => {
+      if (onDismiss) {
+        onDismiss(alert);
+      } else {
+        alert.remove();
+      }
+    });
+    alert.appendChild(close);
+  }
+
+  return alert;
+}
+
 export default {
   title: 'Components/Alert',
   tags: ['autodocs'],
@@ -17,39 +68,28 @@ export default {
     message: 'Esta es una notificación informativa para el usuario.',
     dismissible: true,
   },
-  render: ({ variant, title, message, dismissible }) => {
-    const alert = document.createElement('div');
-    alert.className = `ds-alert ds-alert--${variant}`;
-    alert.setAttribute('role', variant === 'info' ? 'status' : 'alert');
-    alert.setAttribute('aria-live', variant === 'info' ? 'polite' : 'assertive');
+  render: (args) => {
+    const host = document.createElement('div');
 
-    const indicator = document.createElement('span');
-    indicator.className = 'ds-alert__indicator';
-    indicator.setAttribute('aria-hidden', 'true');
+    const renderAlert = () => {
+      host.innerHTML = '';
+      const alertEl = buildAlert({
+        ...args,
+        onDismiss: () => {
+          host.innerHTML = '';
+          const restoreBtn = document.createElement('button');
+          restoreBtn.type = 'button';
+          restoreBtn.className = 'ds-button ds-button--secondary ds-button--sm';
+          restoreBtn.textContent = 'Restaurar alerta';
+          restoreBtn.addEventListener('click', renderAlert);
+          host.appendChild(restoreBtn);
+        },
+      });
+      host.appendChild(alertEl);
+    };
 
-    const content = document.createElement('div');
-    content.className = 'ds-alert__content';
-    const heading = document.createElement('div');
-    heading.className = 'ds-alert__title';
-    heading.textContent = title;
-    const description = document.createElement('div');
-    description.className = 'ds-alert__message';
-    description.textContent = message;
-    content.append(heading, description);
-
-    alert.append(indicator, content);
-
-    if (dismissible) {
-      const close = document.createElement('button');
-      close.type = 'button';
-      close.className = 'ds-alert__close';
-      close.setAttribute('aria-label', 'Cerrar alerta');
-      close.textContent = '×';
-      close.addEventListener('click', () => alert.remove());
-      alert.appendChild(close);
-    }
-
-    return alert;
+    renderAlert();
+    return host;
   },
 };
 
@@ -69,7 +109,17 @@ export const Danger = {
   args: { variant: 'danger', title: 'Error', message: 'No fue posible completar la operación.' },
 };
 
+export const NonDismissible = {
+  args: {
+    variant: 'info',
+    title: 'Aviso permanente',
+    message: 'Esta alerta no incluye botón de cierre.',
+    dismissible: false,
+  },
+};
+
 export const AllVariants = {
+  parameters: { controls: { disable: true } },
   render: () => {
     const container = document.createElement('div');
     container.style.display = 'grid';
@@ -80,17 +130,9 @@ export const AllVariants = {
       ['warning', 'Advertencia', 'Requiere revisión'],
       ['danger', 'Error', 'Ocurrió un problema'],
     ].forEach(([variant, title, message]) => {
-      const alert = document.createElement('div');
-      alert.className = `ds-alert ds-alert--${variant}`;
-      alert.setAttribute('role', variant === 'info' ? 'status' : 'alert');
-      const indicator = document.createElement('span');
-      indicator.className = 'ds-alert__indicator';
-      indicator.setAttribute('aria-hidden', 'true');
-      const content = document.createElement('div');
-      content.className = 'ds-alert__content';
-      content.innerHTML = `<div class="ds-alert__title">${title}</div><div class="ds-alert__message">${message}</div>`;
-      alert.append(indicator, content);
-      container.appendChild(alert);
+      container.appendChild(
+        buildAlert({ variant, title, message, dismissible: false })
+      );
     });
     return container;
   },

@@ -73,12 +73,12 @@ function buildModalElement({
 
   const cancelButton = document.createElement('button');
   cancelButton.type = 'button';
-  cancelButton.className = 'ds-demo-chip';
+  cancelButton.className = 'ds-button ds-button--secondary ds-button--sm';
   cancelButton.textContent = 'Cancelar';
 
   const confirmButton = document.createElement('button');
   confirmButton.type = 'button';
-  confirmButton.className = 'ds-demo-chip ds-demo-chip--primary';
+  confirmButton.className = 'ds-button ds-button--primary ds-button--sm';
   confirmButton.textContent = 'Confirmar';
 
   header.append(heading, closeButton);
@@ -130,11 +130,10 @@ export default {
   },
   render: ({ title, size, open, body, longContent }) => {
     const wrapper = document.createElement('div');
-    wrapper.className = 'ds-modal-story';
 
     const openButton = document.createElement('button');
     openButton.type = 'button';
-    openButton.className = 'ds-demo-chip ds-demo-chip--primary';
+    openButton.className = 'ds-button ds-button--primary ds-button--md';
     openButton.textContent = `Abrir modal (${size.toUpperCase()})`;
 
     const { modal, backdrop, closeButton, cancelButton, confirmButton } = buildModalElement({

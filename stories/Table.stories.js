@@ -1,17 +1,25 @@
-const users = [
-  { name: 'Ana Torres', role: 'Administradora', status: 'Activo', lastSeen: 'Hoy, 09:30' },
-  { name: 'Luis García', role: 'Diseñador', status: 'Activo', lastSeen: 'Ayer, 18:15' },
-  { name: 'María López', role: 'Desarrolladora', status: 'En pausa', lastSeen: 'Lun, 14:05' },
-  { name: 'Carlos Ruiz', role: 'Analista', status: 'Inactivo', lastSeen: '12 Sep, 11:40' },
+const USERS = [
+  { name: 'Ana Torres', role: 'Administradora', status: 'Activo', badge: 'success', lastSeen: 'Hoy, 09:30' },
+  { name: 'Luis García', role: 'Diseñador', status: 'Activo', badge: 'success', lastSeen: 'Ayer, 18:15' },
+  { name: 'María López', role: 'Desarrolladora', status: 'En pausa', badge: 'warning', lastSeen: 'Lun, 14:05' },
+  { name: 'Carlos Ruiz', role: 'Analista', status: 'Inactivo', badge: 'neutral', lastSeen: '12 Sep, 11:40' },
 ];
+
+function createStatusBadge(label, variant, compact) {
+  const badge = document.createElement('span');
+  const sizeClass = compact ? 'ds-badge--sm' : 'ds-badge--md';
+  badge.className = `ds-badge ds-badge--${variant} ${sizeClass} ds-badge--pill`;
+  badge.textContent = label;
+  return badge;
+}
 
 export default {
   title: 'Components/Table',
   tags: ['autodocs'],
   argTypes: {
-    striped: { control: 'boolean', description: 'Alterna el fondo de las filas' },
-    compact: { control: 'boolean', description: 'Reduce el espaciado interno' },
-    hoverable: { control: 'boolean', description: 'Muestra estado hover en las filas' },
+    striped: { control: 'boolean', description: 'Alterna el fondo de las filas pares' },
+    compact: { control: 'boolean', description: 'Reduce el espaciado interno y tipografía' },
+    hoverable: { control: 'boolean', description: 'Muestra estado hover con indicador lateral en las filas' },
   },
   args: {
     striped: true,
@@ -47,13 +55,22 @@ export default {
     thead.appendChild(headerRow);
 
     const tbody = document.createElement('tbody');
-    users.forEach((user) => {
+    USERS.forEach((user) => {
       const row = document.createElement('tr');
-      [user.name, user.role, user.status, user.lastSeen].forEach((value) => {
-        const td = document.createElement('td');
-        td.textContent = value;
-        row.appendChild(td);
-      });
+
+      const nameTd = document.createElement('td');
+      nameTd.textContent = user.name;
+
+      const roleTd = document.createElement('td');
+      roleTd.textContent = user.role;
+
+      const statusTd = document.createElement('td');
+      statusTd.appendChild(createStatusBadge(user.status, user.badge, compact));
+
+      const seenTd = document.createElement('td');
+      seenTd.textContent = user.lastSeen;
+
+      row.append(nameTd, roleTd, statusTd, seenTd);
       tbody.appendChild(row);
     });
 
@@ -71,4 +88,8 @@ export const Compact = {
 
 export const NonStriped = {
   args: { striped: false },
+};
+
+export const WithoutHover = {
+  args: { hoverable: false },
 };

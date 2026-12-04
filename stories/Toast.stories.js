@@ -5,32 +5,55 @@ const VARIANTS = {
   danger: { icon: '✕', title: 'Error', message: 'El contraste es menor a 4.5:1 y el build se detuvo.' },
 };
 
-const createToast = ({ variant, title, message, dismissible }) => {
+function createToast({ variant, title, message, dismissible, onDismiss }) {
   const toast = document.createElement('div');
   toast.className = `ds-toast ds-toast--${variant}`;
-  // Errors and warnings interrupt (alert); neutral and success are polite (status).
   const urgent = variant === 'danger' || variant === 'warning';
   toast.setAttribute('role', urgent ? 'alert' : 'status');
   toast.setAttribute('aria-live', urgent ? 'assertive' : 'polite');
 
-  toast.innerHTML = `
-    <span class="ds-toast__icon" aria-hidden="true">${VARIANTS[variant].icon}</span>
-    <div class="ds-toast__content">
-      ${title ? `<p class="ds-toast__title">${title}</p>` : ''}
-      <p class="ds-toast__message">${message}</p>
-    </div>
-    ${dismissible ? '<button type="button" class="ds-toast__close" aria-label="Cerrar notificación">×</button>' : ''}
-  `;
+  const icon = document.createElement('span');
+  icon.className = 'ds-toast__icon';
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = VARIANTS[variant]?.icon || 'i';
 
-  toast.querySelector('.ds-toast__close')?.addEventListener('click', () => toast.remove());
+  const content = document.createElement('div');
+  content.className = 'ds-toast__content';
+
+  if (title) {
+    const titleEl = document.createElement('p');
+    titleEl.className = 'ds-toast__title';
+    titleEl.textContent = title;
+    content.appendChild(titleEl);
+  }
+
+  const msgEl = document.createElement('p');
+  msgEl.className = 'ds-toast__message';
+  msgEl.textContent = message;
+  content.appendChild(msgEl);
+
+  toast.append(icon, content);
+
+  if (dismissible) {
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'ds-toast__close';
+    closeBtn.setAttribute('aria-label', 'Cerrar notificación');
+    closeBtn.textContent = '×';
+    closeBtn.addEventListener('click', () => {
+      if (onDismiss) {
+        onDismiss(toast);
+      } else {
+        toast.remove();
+      }
+    });
+    toast.appendChild(closeBtn);
+  }
+
   return toast;
-};
+}
 
-/**
- * Preview stage: a positioned box that hosts a contained toast region so that
- * several stories on the docs page never overlap each other at viewport level.
- */
-const createStage = (position, minHeight = '200px') => {
+function createStage(position, minHeight = '200px') {
   const stageEl = document.createElement('div');
   stageEl.style.position = 'relative';
   stageEl.style.minHeight = minHeight;
@@ -42,23 +65,11 @@ const createStage = (position, minHeight = '200px') => {
   region.className = `ds-toast-region ds-toast-region--contained ds-toast-region--${position}`;
   stageEl.appendChild(region);
   return { stageEl, region };
-};
+}
 
 export default {
   title: 'Components/Toast',
   tags: ['autodocs'],
-  parameters: {
-    docs: {
-      description: {
-        component:
-          'Notificación compacta con borde lateral de acento, ícono, mensaje y botón de cierre. ' +
-          'Las variantes se generan con un `@each` sobre un map de tokens semánticos. ' +
-          'Se ubica dentro de `.ds-toast-region--top-right` o `--bottom-right` (posición `fixed`; ' +
-          'el modificador `--contained` la ancla al contenedor, como en estos ejemplos). ' +
-          'Accesibilidad: `role="alert"` para `warning`/`danger` y `role="status"` para el resto.',
-      },
-    },
-  },
   argTypes: {
     variant: {
       control: { type: 'select' },
@@ -74,8 +85,8 @@ export default {
       description: 'Mensaje de la notificación',
     },
     position: {
-      control: { type: 'inline-radio' },
-      options: ['top-right', 'bottom-right'],
+      control: { type: 'select' },
+      options: ['top-right', 'bottom-right', 'top-left', 'bottom-left'],
       description: 'Esquina donde aparece la región de toasts',
     },
     dismissible: {
@@ -92,7 +103,25 @@ export default {
   },
   render: (args) => {
     const { stageEl, region } = createStage(args.position);
-    region.appendChild(createToast(args));
+
+    const mountToast = () => {
+      region.innerHTML = '';
+      const toast = createToast({
+        ...args,
+        onDismiss: () => {
+          region.innerHTML = '';
+          const restoreBtn = document.createElement('button');
+          restoreBtn.type = 'button';
+          restoreBtn.className = 'ds-button ds-button--secondary ds-button--sm';
+          restoreBtn.textContent = 'Mostrar toast nuevamente';
+          restoreBtn.addEventListener('click', mountToast);
+          region.appendChild(restoreBtn);
+        },
+      });
+      region.appendChild(toast);
+    };
+
+    mountToast();
     return stageEl;
   },
 };
@@ -113,23 +142,19 @@ export const Danger = {
 
 export const TodasLasVariantes = {
   name: 'Todas las variantes',
+  parameters: { controls: { disable: true } },
   render: () => {
     const { stageEl, region } = createStage('top-right', '400px');
     Object.entries(VARIANTS).forEach(([variant, data]) => {
-      region.appendChild(createToast({ variant, title: data.title, message: data.message, dismissible: true }));
+      region.appendChild(
+        createToast({ variant, title: data.title, message: data.message, dismissible: true })
+      );
     });
     return stageEl;
   },
 };
 
 export const Interactivo = {
-  parameters: {
-    docs: {
-      description: {
-        story: 'Pulsa un botón para lanzar un toast; se cierra solo a los 4 segundos o con la ×.',
-      },
-    },
-  },
   render: (args) => {
     const container = document.createElement('div');
     const toolbar = document.createElement('div');
@@ -139,14 +164,25 @@ export const Interactivo = {
     toolbar.style.marginBottom = '0.75rem';
 
     const { stageEl, region } = createStage(args.position, '320px');
+    const buttonVariantMap = {
+      neutral: 'secondary',
+      success: 'primary',
+      warning: 'outline',
+      danger: 'danger',
+    };
 
     Object.entries(VARIANTS).forEach(([variant, data]) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = `ds-demo-chip ds-demo-chip--${variant}`;
+      button.className = `ds-button ds-button--${buttonVariantMap[variant]} ds-button--sm`;
       button.textContent = `Lanzar ${variant}`;
       button.addEventListener('click', () => {
-        const toast = createToast({ variant, title: data.title, message: data.message, dismissible: true });
+        const toast = createToast({
+          variant,
+          title: data.title,
+          message: data.message,
+          dismissible: true,
+        });
         region.appendChild(toast);
         setTimeout(() => toast.remove(), 4000);
       });

@@ -1,13 +1,7 @@
 @use '../core' as *;
 
 // Card — superficie contenedora con media, header, body y footer opcionales.
-// Variante: --elevated (sombra md)
-//
-// Placeholders justificados:
-//   %ds-reset        → normaliza box-sizing, márgenes y familia tipográfica.
-//   %ds-surface-card → fondo de superficie + borde + radio semánticos.
-//   (%ds-focus-ring y %ds-interactive no aplican: la card no es interactiva;
-//    si en el futuro se vuelve clicable, se añaden en su propia variante.)
+// Variante: --elevated (sombra lg + borde acentuado)
 .ds-card {
   @extend %ds-reset;
   @extend %ds-surface-card;
@@ -16,8 +10,6 @@
   flex-direction: column;
   overflow: hidden;
 
-  // Acepta tanto <img> como un SVG inline (útil para placeholders temáticos
-  // que heredan el color con `currentColor`).
   &__media {
     display: block;
     width: 100%;
@@ -43,8 +35,6 @@
     padding: space(4) space(4) space(2);
   }
 
-  // El <h3> del título y el <p> del subtítulo traen márgenes por defecto del
-  // navegador: se reutiliza %ds-reset para neutralizarlos de forma idiomática.
   &__title {
     @extend %ds-reset;
 
@@ -79,12 +69,11 @@
 
   // --- Variante elevada -----------------------------------------------------
   &--elevated {
-    @include elevation('md');
+    @include elevation('lg');
 
-    border-color: transparent;
+    border-color: theme-var('border-strong');
   }
 
-  // --- Ajuste responsive de la superficie -----------------------------------
   @include respond-to('md') {
     &__header {
       padding: space(5) space(5) space(2);

@@ -2,23 +2,27 @@
 
 .ds-alert {
   @extend %ds-reset;
-  @include flex-center(3);
-  width: 100%;
+  display: flex;
   align-items: flex-start;
   justify-content: flex-start;
+  gap: space(3);
+  width: 100%;
   padding: space(4);
   border: 1px solid theme-var('border-default');
+  border-left-width: space(1);
   border-radius: radius(md);
   background-color: theme-var('bg-subtle');
   color: theme-var('text-primary');
 
   &__indicator {
-    width: 0.75rem;
-    height: 0.75rem;
-    flex: 0 0 0.75rem;
-    margin-top: 0.25rem;
+    @include flex-center(0);
+    @include text-style(xs, bold, tight);
+    width: space(6);
+    height: space(6);
+    flex: 0 0 space(6);
     border-radius: radius(full);
     background-color: theme-var('action-primary');
+    color: theme-var('action-primary-text');
   }
 
   &__content {
@@ -39,9 +43,9 @@
     @extend %ds-reset;
     @extend %ds-interactive;
     @extend %ds-focus-ring;
-    width: 2rem;
-    height: 2rem;
-    flex: 0 0 2rem;
+    width: rem(32);
+    height: rem(32);
+    flex: 0 0 rem(32);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -61,7 +65,7 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 0.625rem;
+      width: rem(10);
       height: 2px;
       border-radius: radius(full);
       background-color: currentColor;
@@ -83,36 +87,43 @@
   &--info {
     background-color: theme-var('bg-subtle');
     color: theme-var('text-primary');
-    border-color: theme-var('border-strong');
+    border-color: theme-var('border-default');
+    border-left-color: theme-var('action-primary');
   }
 
   &--success {
     background-color: theme-var('status-success-bg');
     color: theme-var('status-success-text');
     border-color: transparent;
+    border-left-color: theme-var('status-success-text');
   }
 
   &--warning {
     background-color: theme-var('status-warning-bg');
     color: theme-var('status-warning-text');
     border-color: transparent;
+    border-left-color: theme-var('status-warning-text');
   }
 
   &--danger {
     background-color: theme-var('status-danger-bg');
     color: theme-var('status-danger-text');
     border-color: transparent;
+    border-left-color: theme-var('status-danger-text');
   }
 
   &--success &__indicator {
     background-color: theme-var('status-success-text');
+    color: theme-var('status-success-bg');
   }
 
   &--warning &__indicator {
     background-color: theme-var('status-warning-text');
+    color: theme-var('status-warning-bg');
   }
 
   &--danger &__indicator {
     background-color: theme-var('status-danger-text');
+    color: theme-var('status-danger-bg');
   }
 }

@@ -3,18 +3,13 @@
 // Badge — etiqueta compacta de estado o categoría (no interactiva).
 // Variantes: neutral | primary | success | warning | danger
 // Tamaños:   sm | md · Modificador: --pill (radius full)
-//
-// Placeholders justificados:
-//   %ds-reset → normaliza box-sizing, márgenes y familia tipográfica.
-//   (%ds-focus-ring y %ds-interactive NO aplican: el badge no recibe foco ni
-//    interacción. %ds-surface-card tampoco: no es una superficie contenedora.)
 .ds-badge {
   @extend %ds-reset;
 
   @include flex-center(1);
-  @include text-style('sm', 'medium', 'tight');
+  @include text-style('sm', 'semibold', 'tight');
 
-  padding: space(1) space(2);
+  padding: space(1) space(3);
   border: 1px solid transparent;
   border-radius: radius('sm');
   white-space: nowrap;
@@ -51,16 +46,16 @@
   &--sm {
     @include text-style('xs', 'medium', 'tight');
 
-    gap: space(0);
-    padding: 0 space(2);
+    gap: space(1);
+    padding: rem(2) space(2);
     border-radius: radius('sm');
   }
 
   &--md {
-    @include text-style('sm', 'medium', 'tight');
+    @include text-style('sm', 'semibold', 'tight');
 
     gap: space(1);
-    padding: space(1) space(2);
+    padding: space(1) space(3);
     border-radius: radius('sm');
   }
 

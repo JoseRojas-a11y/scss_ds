@@ -1,12 +1,7 @@
 @use '../core' as *;
 
 // Field / Input — etiqueta, control, texto de ayuda y mensaje de error.
-// Estados: default | focus (:focus-visible) | error (.ds-field--error) | disabled
-//
-// Placeholders justificados:
-//   %ds-reset      → normaliza box-sizing, márgenes y familia tipográfica.
-//   %ds-focus-ring → anillo de foco visible sobre el <input> (accesibilidad AA).
-//   (%ds-interactive no aplica: el input no debe mostrar cursor de puntero.)
+// Estados: default | focus (.ds-field--focus / :focus-visible) | error (.ds-field--error) | disabled (.ds-field--disabled)
 .ds-field {
   @extend %ds-reset;
 
@@ -64,8 +59,6 @@
     color: theme-var('text-secondary');
   }
 
-  // El mensaje de error se declara siempre en el HTML y solo se muestra
-  // cuando el contenedor activa el estado de error.
   &__error {
     @include text-style('xs', 'medium');
 
@@ -73,6 +66,19 @@
     width: fit-content;
     padding: space(1) space(2);
     border-radius: radius('sm');
+  }
+
+  // --- Estado de foco simulado/activo ---------------------------------------
+  &--focus {
+    .ds-field__label {
+      color: theme-var('action-primary');
+    }
+
+    .ds-field__input {
+      border-color: theme-var('action-primary');
+      outline: 2px solid theme-var('action-primary');
+      outline-offset: 2px;
+    }
   }
 
   // --- Estado de error ------------------------------------------------------
@@ -98,8 +104,21 @@
     }
   }
 
-  // En pantallas medianas el campo gana altura y respiración sin cambiar de
-  // tokens: demuestra el uso de `respond-to` del core.
+  // --- Estado deshabilitado -------------------------------------------------
+  &--disabled {
+    .ds-field__label {
+      color: theme-var('text-secondary');
+    }
+
+    .ds-field__input {
+      background-color: theme-var('bg-subtle');
+      color: theme-var('text-secondary');
+      border-color: theme-var('border-default');
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+  }
+
   @include respond-to('md') {
     &__input {
       padding: space(3) space(4);

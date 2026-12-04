@@ -33,7 +33,7 @@ const createAvatar = ({ type, initials, name, size, status, shape }) => {
     const span = document.createElement('span');
     span.className = 'ds-avatar__initials';
     span.setAttribute('aria-hidden', 'true');
-    span.textContent = (initials || '?').slice(0, 2);
+    span.textContent = (initials || '?').trim().slice(0, 2).toUpperCase() || '?';
     return span;
   };
 
@@ -146,11 +146,13 @@ export const Redondeado = {
 
 export const Tamanos = {
   name: 'Tamaños',
+  parameters: { controls: { disable: true } },
   render: (args) =>
     row(['sm', 'md', 'lg', 'xl'].map((size) => createAvatar({ ...args, size }))),
 };
 
 export const Estados = {
+  parameters: { controls: { disable: true } },
   render: (args) =>
     row(
       ['online', 'busy', 'offline'].map((status) =>
@@ -160,6 +162,7 @@ export const Estados = {
 };
 
 export const Grupo = {
+  parameters: { controls: { disable: true } },
   render: () => {
     const group = document.createElement('div');
     group.className = 'ds-avatar-group';
