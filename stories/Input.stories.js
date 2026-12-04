@@ -155,7 +155,7 @@ export const Disabled = {
   },
 };
 
-export const AllStates = {
+export const AllVariants = {
   parameters: { controls: { disable: true } },
   render: () => {
     const stack = createStack();

@@ -193,3 +193,60 @@ export const MovilMenuAbierto = {
     viewport: { defaultViewport: 'mobile1' },
   },
 };
+
+export const AllVariants = {
+  parameters: { controls: { disable: true } },
+  render: () => {
+    const stack = document.createElement('div');
+    stack.style.display = 'flex';
+    stack.style.flexDirection = 'column';
+    stack.style.gap = '1.5rem';
+    stack.style.padding = '1rem';
+
+    const sections = [
+      {
+        title: 'Default (con acciones)',
+        node: renderNavbarStage({
+          brandName: 'SCSS-DS',
+          sticky: false,
+          activeLink: 'Inicio',
+          showActions: true,
+          menuOpen: false,
+        }),
+      },
+      {
+        title: 'Sin acciones',
+        node: renderNavbarStage({
+          brandName: 'SCSS-DS',
+          sticky: false,
+          activeLink: 'Productos',
+          showActions: false,
+          menuOpen: false,
+        }),
+      },
+      {
+        title: 'Sticky (contenedor desplazable)',
+        node: renderNavbarStage({
+          brandName: 'SCSS-DS',
+          sticky: true,
+          activeLink: 'Equipo',
+          showActions: true,
+          menuOpen: false,
+        }),
+      },
+    ];
+
+    for (const section of sections) {
+      const block = document.createElement('div');
+      const heading = document.createElement('p');
+      heading.textContent = section.title;
+      heading.style.margin = '0 0 0.5rem';
+      heading.style.fontSize = '0.8rem';
+      heading.style.color = 'var(--ds-text-secondary)';
+      block.append(heading, section.node);
+      stack.appendChild(block);
+    }
+
+    return stack;
+  },
+};

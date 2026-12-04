@@ -173,3 +173,33 @@ export const DisabledTab = {
     activeTab: 'general',
   },
 };
+
+export const AllVariants = {
+  parameters: { controls: { disable: true } },
+  render: () => {
+    const stack = document.createElement('div');
+    stack.style.display = 'flex';
+    stack.style.flexDirection = 'column';
+    stack.style.gap = '1.5rem';
+
+    const variants = [
+      { label: 'Underline (Default)', opts: { variant: 'underline', activeTab: 'general' } },
+      { label: 'Pills', opts: { variant: 'pills', activeTab: 'details' } },
+      { label: 'Full Width', opts: { variant: 'underline', fullWidth: true, activeTab: 'general' } },
+      { label: 'Con pestaña deshabilitada', opts: { variant: 'underline', disableSettings: true, activeTab: 'general' } },
+    ];
+
+    for (const item of variants) {
+      const section = document.createElement('div');
+      const heading = document.createElement('p');
+      heading.textContent = item.label;
+      heading.style.margin = '0 0 0.5rem';
+      heading.style.fontSize = '0.8rem';
+      heading.style.color = 'var(--ds-text-secondary)';
+      section.append(heading, createTabs(item.opts));
+      stack.appendChild(section);
+    }
+
+    return stack;
+  },
+};

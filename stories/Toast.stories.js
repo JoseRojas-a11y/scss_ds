@@ -140,8 +140,7 @@ export const Danger = {
   args: { variant: 'danger', ...VARIANTS.danger, position: 'bottom-right' },
 };
 
-export const TodasLasVariantes = {
-  name: 'Todas las variantes',
+export const AllVariants = {
   parameters: { controls: { disable: true } },
   render: () => {
     const { stageEl, region } = createStage('top-right', '400px');

@@ -255,3 +255,40 @@ export const Deshabilitado = {
     open: false,
   },
 };
+
+export const AllVariants = {
+  parameters: { controls: { disable: true } },
+  render: () => {
+    const grid = document.createElement('div');
+    grid.style.display = 'grid';
+    grid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(15rem, 1fr))';
+    grid.style.gap = '1.5rem';
+    grid.style.minHeight = '280px';
+    grid.style.alignItems = 'start';
+
+    const closedBox = document.createElement('div');
+    closedBox.appendChild(
+      createDropdown({ label: 'Cerrado', align: 'start', open: false, disabled: false })
+    );
+
+    const openStartBox = document.createElement('div');
+    openStartBox.appendChild(
+      createDropdown({ label: 'Abierto (Start)', align: 'start', open: true, disabled: false })
+    );
+
+    const openEndBox = document.createElement('div');
+    openEndBox.style.display = 'flex';
+    openEndBox.style.justifyContent = 'flex-end';
+    openEndBox.appendChild(
+      createDropdown({ label: 'Abierto (End)', align: 'end', open: true, disabled: false })
+    );
+
+    const disabledBox = document.createElement('div');
+    disabledBox.appendChild(
+      createDropdown({ label: 'Deshabilitado', align: 'start', open: false, disabled: true })
+    );
+
+    grid.append(closedBox, openStartBox, openEndBox, disabledBox);
+    return grid;
+  },
+};

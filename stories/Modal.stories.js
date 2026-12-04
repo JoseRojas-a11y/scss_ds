@@ -222,7 +222,8 @@ export const WithScroll = {
   },
 };
 
-export const AllSizes = {
+export const AllVariants = {
+  parameters: { controls: { disable: true } },
   render: () => {
     const container = document.createElement('div');
     container.style.display = 'grid';
