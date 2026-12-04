@@ -25,9 +25,9 @@ npm run test:coverage
 npm run storybook
 ```
 
-1. `npm run build` valida los 28 pares críticos WCAG AA en los 4 temas y compila `dist/scss-ds.min.css` + `dist/scss-ds.min.css.map`.
-2. `npm run test:coverage` ejecuta todas las suites de Jest y verifica la cobertura sobre `build/wcag-validator.js`.
-3. `npm run storybook` levanta el catálogo interactivo en `http://localhost:6006` con selector global de tema en la barra superior.
+1. `npm run build` valida los **28 pares críticos WCAG AA** en los **4 temas** y compila los **13 módulos** (`131 clases .ds-*`) en `dist/scss-ds.min.css` (~30 KiB) + `dist/scss-ds.min.css.map`.
+2. `npm run test:coverage` ejecuta todas las suites de Jest (`29 tests`) y verifica la cobertura sobre `build/wcag-validator.js` (>90%, superando el umbral exigido del 60%).
+3. `npm run storybook` levanta el catálogo interactivo en `http://localhost:6006` con selector global de tema (`light`, `dark`, `brand-alt`, `brand-emerald`) y vista uniforme **All Variants** en todos los componentes.
 
 ---
 
@@ -45,6 +45,19 @@ npm run storybook
 
 ---
 
+## Catálogo de Componentes (12 UI + Plantilla)
+
+| Bloque | Integrante | Componentes Implementados (`src/components/` + `stories/`) |
+| :--- | :--- | :--- |
+| **Base** | Fundación | `DemoChip` (`_demo-chip.scss`) |
+| **Bloque UI A** | Integrante 1 | `Button`, `Input`, `Badge`, `Card` |
+| **Bloque UI B** | Integrante 2 | `Modal`, `Table`, `Tabs`, `Alert` |
+| **Bloque UI C** | Integrante 3 | `Navbar`, `Dropdown`, `Toast`, `Avatar` |
+
+Todos los componentes importan `@use '../core' as *;`, utilizan `@extend %ds-*`, `@mixin` y tokens semánticos `theme-var(...)` sin colores fijos, y cuentan con historia `AllVariants` en Storybook.
+
+---
+
 ## Temas Corporativos Soportados (`src/tokens/_brands.scss`)
 
 - `light` (tema por defecto en `:root`)
@@ -58,11 +71,11 @@ Agrega una nueva entrada en el mapa `$themes` dentro de `src/tokens/_brands.scss
 
 ---
 
-## Arquitectura y Documentación
+## Arquitectura y Documentación Formal
 
 - `src/tokens/` — Paletas escalonadas (`_colors.scss`), tipografía modular (`_typography.scss`), espaciado/radios/sombras (`_spacing.scss`) y temas semánticos (`_brands.scss`).
 - `src/core/` — Funciones DSL (`_functions.scss`), placeholders (`_placeholders.scss`), mixins (`_mixins.scss`) y generador automático de CSS Custom Properties (`_theme-generator.scss`).
-- `src/components/` — Componentes SCSS registrados en `_index.scss`.
+- `src/components/` — Los 13 componentes SCSS registrados en `_index.scss`.
 - `build/wcag-validator.js` — Validador bloqueante WCAG AA (`>= 4.5:1`) integrado al pipeline de build.
 - `tests/` — Pruebas unitarias AAA/FIRST ([`wcag-validator.test.js`](tests/wcag-validator.test.js), [`theme-build.test.js`](tests/theme-build.test.js)).
 - `features/` — Especificaciones BDD en Gherkin:
@@ -70,6 +83,6 @@ Agrega una nueva entrada en el mapa `$themes` dentro de `src/tokens/_brands.scss
   - [`02_validacion_wcag.feature`](features/02_validacion_wcag.feature)
   - [`03_extensibilidad_marca.feature`](features/03_extensibilidad_marca.feature)
 - `docs/` — Documentación técnica formal:
-  - [`01_fundamentacion_y_metamodelo.md`](docs/01_fundamentacion_y_metamodelo.md) (Bases DSL, comparativa SCSS vs CSS y Metamodelo UML en Mermaid)
-  - [`02_especificacion_requisitos.md`](docs/02_especificacion_requisitos.md) (Caso de uso `UC-001` e Historias de Usuario `US-01`..`US-03`)
-  - [`03_guion_demo.md`](docs/03_guion_demo.md) (Guion de defensa en vivo y lecciones aprendidas)
+  - [`01_fundamentacion_y_metamodelo.md`](docs/01_fundamentacion_y_metamodelo.md) (Bases DSL, comparativa SCSS vs. CSS con métricas reales y Metamodelo UML en Mermaid)
+  - [`02_especificacion_requisitos.md`](docs/02_especificacion_requisitos.md) (Caso de uso `UC-001`, Historias de Usuario `US-01`..`US-03` y matriz de trazabilidad)
+  - [`03_guion_demo.md`](docs/03_guion_demo.md) (Guion cronometrado de defensa en vivo y lecciones aprendidas)
