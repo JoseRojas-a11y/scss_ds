@@ -1,13 +1,7 @@
-const STATES = ['default', 'error', 'disabled'];
+const STATES = ['default', 'focus', 'error', 'disabled'];
 
 let fieldCounter = 0;
 
-/**
- * Build a complete design-system field (label + input + helper + error).
- * @param {{ label?: string, placeholder?: string, state?: string, helperText?: string,
- *   errorMessage?: string, disabled?: boolean, value?: string }} options
- * @returns {HTMLDivElement}
- */
 function createField({
   label = 'Correo electrónico',
   placeholder = 'nombre@empresa.com',
@@ -19,11 +13,16 @@ function createField({
 }) {
   fieldCounter += 1;
   const id = `ds-field-${fieldCounter}`;
-  const isError = state === 'error';
   const isDisabled = disabled || state === 'disabled';
+  const isError = !isDisabled && state === 'error';
+  const isFocus = !isDisabled && !isError && state === 'focus';
 
   const field = document.createElement('div');
-  field.className = isError ? 'ds-field ds-field--error' : 'ds-field';
+  const classes = ['ds-field'];
+  if (isError) classes.push('ds-field--error');
+  if (isFocus) classes.push('ds-field--focus');
+  if (isDisabled) classes.push('ds-field--disabled');
+  field.className = classes.join(' ');
 
   const labelEl = document.createElement('label');
   labelEl.className = 'ds-field__label';
@@ -95,7 +94,7 @@ export default {
     state: {
       control: { type: 'select' },
       options: STATES,
-      description: 'Estado visual del campo',
+      description: 'Estado visual del campo (default, focus, error, disabled)',
     },
     helperText: {
       control: 'text',
@@ -126,9 +125,37 @@ export default {
   render: (args) => createField(args),
 };
 
-export const Playground = {};
+export const Default = {};
 
-export const AllStates = {
+export const Focus = {
+  args: {
+    label: 'Correo electrónico (Enfocado)',
+    state: 'focus',
+    value: 'usuario@empresa.com',
+    helperText: 'Estado focus visible con anillo accesible.',
+  },
+};
+
+export const ErrorState = {
+  name: 'Error',
+  args: {
+    label: 'Correo electrónico (Error)',
+    state: 'error',
+    value: 'usuario@',
+    errorMessage: 'Introduce un correo electrónico válido.',
+  },
+};
+
+export const Disabled = {
+  args: {
+    label: 'Correo electrónico (Deshabilitado)',
+    state: 'disabled',
+    disabled: true,
+    helperText: 'Campo bloqueado para edición.',
+  },
+};
+
+export const AllVariants = {
   parameters: { controls: { disable: true } },
   render: () => {
     const stack = createStack();
@@ -146,8 +173,8 @@ export const AllStates = {
       createField({
         label: 'Focus',
         placeholder: 'nombre@empresa.com',
-        state: 'default',
-        helperText: 'Haz clic o tabula para ver el anillo de foco.',
+        state: 'focus',
+        helperText: 'Anillo de foco accesible activo.',
         value: 'usuario@empresa.com',
       })
     );

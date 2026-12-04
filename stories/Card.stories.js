@@ -1,8 +1,3 @@
-/**
- * Themed media placeholder: an inline SVG that inherits the card media color
- * through `currentColor`, so it adapts to the active theme automatically.
- * @returns {HTMLDivElement}
- */
 function createMedia() {
   const media = document.createElement('div');
   media.className = 'ds-card__media';
@@ -24,12 +19,6 @@ function createFooterButton(label, variant) {
   return button;
 }
 
-/**
- * Build a complete design-system card.
- * @param {{ title?: string, subtitle?: string, content?: string, elevated?: boolean,
- *   showFooter?: boolean, showImage?: boolean }} options
- * @returns {HTMLElement}
- */
 function createCard({
   title = 'Design System multi-marca',
   subtitle = 'Bloque UI A',
@@ -111,7 +100,7 @@ export default {
     },
     elevated: {
       control: 'boolean',
-      description: 'Aplica la variante elevada (sombra md)',
+      description: 'Aplica la variante elevada (sombra lg y borde acentuado)',
     },
     showFooter: {
       control: 'boolean',
@@ -126,7 +115,7 @@ export default {
     title: 'Design System multi-marca',
     subtitle: 'Bloque UI A',
     content:
-      'Componentes construidos sobre tokens semánticos y el DSL de SCSS, compatibles con los temas light, dark y brand-alt.',
+      'Componentes construidos sobre tokens semánticos y el DSL de SCSS, compatibles con todos los temas.',
     elevated: false,
     showFooter: true,
     showImage: false,
@@ -134,11 +123,12 @@ export default {
   render: (args) => createWrapper(createCard(args)),
 };
 
-export const Playground = {};
+export const Default = {};
 
 export const Elevated = {
   args: {
     elevated: true,
+    subtitle: 'Variante elevada',
   },
 };
 
@@ -147,5 +137,46 @@ export const WithImage = {
     showImage: true,
     showFooter: true,
     subtitle: 'Card con media superior',
+  },
+};
+
+export const WithoutFooter = {
+  args: {
+    showFooter: false,
+    subtitle: 'Card sin pie de acciones',
+  },
+};
+
+export const AllVariants = {
+  parameters: { controls: { disable: true } },
+  render: () => {
+    const grid = document.createElement('div');
+    grid.style.display = 'grid';
+    grid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(17rem, 1fr))';
+    grid.style.gap = '1.25rem';
+
+    grid.append(
+      createCard({
+        title: 'Card Estándar',
+        subtitle: 'elevated: false',
+        elevated: false,
+        showFooter: true,
+      }),
+      createCard({
+        title: 'Card Elevada',
+        subtitle: 'elevated: true',
+        elevated: true,
+        showFooter: true,
+      }),
+      createCard({
+        title: 'Card con Media',
+        subtitle: 'showImage: true',
+        elevated: true,
+        showImage: true,
+        showFooter: false,
+      })
+    );
+
+    return grid;
   },
 };

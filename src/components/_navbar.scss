@@ -41,6 +41,10 @@
     border-radius: radius(sm);
     color: theme-var('text-primary');
     text-decoration: none;
+
+    @include respond-to(md) {
+      flex: 0 0 auto;
+    }
   }
 
   &__logo {
@@ -74,6 +78,7 @@
       flex: 0 0 auto;
       flex-direction: row;
       order: 0;
+      margin-inline: auto;
       padding-top: 0;
       border-top: 0;
     }
@@ -120,7 +125,7 @@
 
     @include respond-to(md) {
       display: flex;
-      flex: 1 1 auto;
+      flex: 0 0 auto;
       justify-content: flex-end;
       order: 0;
     }

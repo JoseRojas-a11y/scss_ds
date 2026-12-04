@@ -9,11 +9,6 @@ const VARIANT_LABELS = {
   danger: 'Danger',
 };
 
-/**
- * Build a single design-system badge.
- * @param {{ text?: string, variant?: string, size?: string, pill?: boolean }} options
- * @returns {HTMLSpanElement}
- */
 function createBadge({ text = 'Badge', variant = 'neutral', size = 'md', pill = false }) {
   const badge = document.createElement('span');
 
@@ -22,18 +17,25 @@ function createBadge({ text = 'Badge', variant = 'neutral', size = 'md', pill = 
     classes.push('ds-badge--pill');
   }
   badge.className = classes.join(' ');
-
   badge.textContent = text;
   return badge;
 }
 
-function createGrid() {
-  const grid = document.createElement('div');
-  grid.style.display = 'grid';
-  grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(11rem, 1fr))';
-  grid.style.alignItems = 'center';
-  grid.style.gap = '1rem';
-  return grid;
+function createRow() {
+  const row = document.createElement('div');
+  row.style.display = 'flex';
+  row.style.flexWrap = 'wrap';
+  row.style.alignItems = 'center';
+  row.style.gap = '0.75rem';
+  return row;
+}
+
+function createStack() {
+  const stack = document.createElement('div');
+  stack.style.display = 'flex';
+  stack.style.flexDirection = 'column';
+  stack.style.gap = '1rem';
+  return stack;
 }
 
 export default {
@@ -52,7 +54,7 @@ export default {
     size: {
       control: { type: 'select' },
       options: SIZES,
-      description: 'Tamaño del badge',
+      description: 'Tamaño del badge (sm o md)',
     },
     pill: {
       control: 'boolean',
@@ -68,24 +70,91 @@ export default {
   render: (args) => createBadge(args),
 };
 
-export const Playground = {};
+export const Default = {};
+
+export const Primary = {
+  args: {
+    text: 'Nuevo',
+    variant: 'primary',
+  },
+};
+
+export const Success = {
+  args: {
+    text: 'WCAG AA Pass',
+    variant: 'success',
+  },
+};
+
+export const Warning = {
+  args: {
+    text: 'En revisión',
+    variant: 'warning',
+  },
+};
+
+export const Danger = {
+  args: {
+    text: 'Error crítico',
+    variant: 'danger',
+  },
+};
+
+export const Pill = {
+  args: {
+    text: 'v1.0.0',
+    variant: 'primary',
+    pill: true,
+  },
+};
+
+export const Sizes = {
+  parameters: { controls: { disable: true } },
+  render: () => {
+    const row = createRow();
+    for (const size of SIZES) {
+      row.appendChild(
+        createBadge({
+          text: `Badge ${size.toUpperCase()}`,
+          variant: 'primary',
+          size,
+        })
+      );
+    }
+    return row;
+  },
+};
 
 export const AllVariants = {
   parameters: { controls: { disable: true } },
   render: () => {
-    const grid = createGrid();
+    const stack = createStack();
 
+    const standardRow = createRow();
     for (const variant of VARIANTS) {
-      grid.appendChild(
+      standardRow.appendChild(
         createBadge({
-          text: VARIANT_LABELS[variant],
+          text: `${VARIANT_LABELS[variant]} (md)`,
           variant,
           size: 'md',
+          pill: false,
+        })
+      );
+    }
+
+    const pillRow = createRow();
+    for (const variant of VARIANTS) {
+      pillRow.appendChild(
+        createBadge({
+          text: `${VARIANT_LABELS[variant]} (sm pill)`,
+          variant,
+          size: 'sm',
           pill: true,
         })
       );
     }
 
-    return grid;
+    stack.append(standardRow, pillRow);
+    return stack;
   },
 };

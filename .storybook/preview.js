@@ -13,6 +13,7 @@ const preview = {
           { value: 'light', title: 'Light (Default)' },
           { value: 'dark', title: 'Dark' },
           { value: 'brand-alt', title: 'Brand Alt' },
+          { value: 'brand-emerald', title: 'Brand Emerald' },
         ],
         dynamicTitle: true,
       },

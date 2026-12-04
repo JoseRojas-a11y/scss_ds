@@ -4,11 +4,6 @@
 // Variantes: primary | secondary | outline | ghost | danger
 // Tamaños:   sm | md | lg
 // Modificador opcional: --block (ancho completo)
-//
-// Placeholders justificados:
-//   %ds-reset      → normaliza box-sizing, márgenes y familia tipográfica.
-//   %ds-interactive → transiciones + cursor de puntero propios de un control.
-//   %ds-focus-ring → anillo de foco visible (accesibilidad AA).
 .ds-button {
   @extend %ds-reset;
   @extend %ds-interactive;
@@ -26,7 +21,7 @@
   white-space: nowrap;
   user-select: none;
 
-  &:active:not(:disabled) {
+  &:active:not(:disabled):not(.ds-button--disabled) {
     transform: translateY(1px);
   }
 
@@ -45,7 +40,7 @@
     border-color: theme-var('border-strong');
     color: theme-var('text-primary');
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled):not(.ds-button--disabled) {
       background-color: theme-var('bg-subtle');
       border-color: theme-var('border-strong');
     }
@@ -56,28 +51,26 @@
     border-color: transparent;
     color: theme-var('text-primary');
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled):not(.ds-button--disabled) {
       background-color: theme-var('bg-subtle');
     }
   }
 
-  // Variante sólida de peligro: usa el par validado status-danger-text /
-  // status-danger-bg (WCAG AA en los 3 temas) e invierte los tokens en hover,
-  // sin necesidad de un token *-hover inexistente en el core.
   &--danger {
-    background-color: theme-var('status-danger-text');
-    border-color: transparent;
-    color: theme-var('bg-surface');
+    background-color: theme-var('status-danger-bg');
+    border-color: theme-var('status-danger-text');
+    color: theme-var('status-danger-text');
 
-    &:hover:not(:disabled) {
-      background-color: theme-var('status-danger-bg');
-      color: theme-var('status-danger-text');
+    &:hover:not(:disabled):not(.ds-button--disabled) {
+      background-color: theme-var('status-danger-text');
+      border-color: theme-var('status-danger-text');
+      color: theme-var('bg-surface');
     }
   }
 
   // --- Tamaños --------------------------------------------------------------
   &--sm {
-    @include text-style('sm', 'medium', 'tight');
+    @include text-style('xs', 'medium', 'tight');
 
     gap: space(1);
     padding: space(1) space(3);
@@ -88,7 +81,7 @@
     @include text-style('base', 'semibold', 'tight');
 
     gap: space(2);
-    padding: space(2) space(5);
+    padding: space(2) space(4);
     border-radius: radius('md');
   }
 
@@ -107,9 +100,6 @@
   }
 
   // --- Estado deshabilitado -------------------------------------------------
-  // Se activa con el atributo [disabled] o con la clase `ds-button--disabled`
-  // (helper visual de Storybook que siempre acompaña al atributo, de modo que
-  // el mixin `button-variant` ya anula el hover con `:hover:not(:disabled)`).
   &:disabled,
   &--disabled {
     opacity: 0.55;

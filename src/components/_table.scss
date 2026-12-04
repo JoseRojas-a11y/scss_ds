@@ -43,21 +43,28 @@
   }
 
   &--hoverable tbody tr {
-    transition: background-color 150ms ease;
+    transition: background-color 150ms ease, box-shadow 150ms ease;
 
     &:hover {
       background-color: theme-var('bg-subtle');
+      box-shadow: inset 3px 0 0 theme-var('action-primary');
     }
   }
 
   &--hoverable#{&}--striped tbody tr:nth-child(even):hover {
-    background-color: theme-var('bg-subtle');
+    background-color: theme-var('bg-canvas');
+    box-shadow: inset 3px 0 0 theme-var('action-primary');
   }
 
   &--compact {
     th,
     td {
-      padding: space(1) space(2);
+      @include text-style(xs, regular, tight);
+      padding: space(1) space(3);
+    }
+
+    thead th {
+      @include text-style(xs, semibold, tight);
     }
   }
 }

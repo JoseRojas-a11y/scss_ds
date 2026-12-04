@@ -1,7 +1,105 @@
+@use 'sass:map';
 @use '../core' as *;
+
+// Modal — ventana de diálogo accesible con escalado tipográfico y estructural completo.
+// Tamaños declarados en mapa y expandidos con @each sin @media que bloqueen o anulen las variantes.
+$modal-sizes: (
+  'sm': (
+    'max-width': 20rem,
+    'radius': 'sm',
+    'title-size': 'base',
+    'title-weight': 'semibold',
+    'body-size': 'sm',
+    'body-leading': 'normal',
+    'pad-y': 3,
+    'pad-x': 3,
+    'gap': 2,
+    'close-box': rem(26),
+    'close-glyph': rem(8),
+  ),
+  'md': (
+    'max-width': 32rem,
+    'radius': 'md',
+    'title-size': 'xl',
+    'title-weight': 'semibold',
+    'body-size': 'base',
+    'body-leading': 'normal',
+    'pad-y': 4,
+    'pad-x': 5,
+    'gap': 3,
+    'close-box': rem(34),
+    'close-glyph': rem(11),
+  ),
+  'lg': (
+    'max-width': 44rem,
+    'radius': 'lg',
+    'title-size': '2xl',
+    'title-weight': 'bold',
+    'body-size': 'lg',
+    'body-leading': 'relaxed',
+    'pad-y': 5,
+    'pad-x': 6,
+    'gap': 4,
+    'close-box': rem(42),
+    'close-glyph': rem(14),
+  ),
+);
+
+@mixin apply-modal-size($cfg) {
+  $pad-y: space(map.get($cfg, 'pad-y'));
+  $pad-x: space(map.get($cfg, 'pad-x'));
+  $gap: space(map.get($cfg, 'gap'));
+  $close-box: map.get($cfg, 'close-box');
+  $close-glyph: map.get($cfg, 'close-glyph');
+
+  .ds-modal__dialog {
+    max-width: map.get($cfg, 'max-width');
+    border-radius: radius(map.get($cfg, 'radius'));
+  }
+
+  .ds-modal__header {
+    gap: $gap;
+    padding: $pad-y $pad-x;
+  }
+
+  .ds-modal__title {
+    @include text-style(
+      map.get($cfg, 'title-size'),
+      map.get($cfg, 'title-weight'),
+      'tight'
+    );
+  }
+
+  .ds-modal__close {
+    width: $close-box;
+    height: $close-box;
+    flex: 0 0 $close-box;
+
+    &::before,
+    &::after {
+      width: $close-glyph;
+    }
+  }
+
+  .ds-modal__body {
+    @include text-style(
+      map.get($cfg, 'body-size'),
+      'regular',
+      map.get($cfg, 'body-leading')
+    );
+
+    padding: $pad-y $pad-x;
+  }
+
+  .ds-modal__footer {
+    gap: $gap;
+    padding: $pad-y $pad-x;
+  }
+}
 
 .ds-modal {
   @extend %ds-reset;
+
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -14,6 +112,40 @@
     display: none;
   }
 
+  // Modo contenido: ancla el backdrop y el diálogo dentro de un contenedor de vista previa
+  // sin secuestrar toda la ventana del navegador.
+  &--contained {
+    position: relative;
+    inset: auto;
+    z-index: 1;
+    width: 100%;
+    min-height: 24rem;
+    border-radius: radius('md');
+    overflow: hidden;
+
+    .ds-modal__dialog {
+      max-height: 21rem;
+    }
+  }
+
+  // Modo inline: renderiza únicamente la superficie del diálogo en flujo normal (galerías).
+  &--inline {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    width: 100%;
+    padding: 0;
+    justify-content: flex-start;
+
+    .ds-modal__backdrop {
+      display: none;
+    }
+
+    .ds-modal__dialog {
+      max-height: none;
+    }
+  }
+
   &__backdrop {
     position: absolute;
     inset: 0;
@@ -24,43 +156,27 @@
   &__dialog {
     @extend %ds-surface-card;
     @extend %ds-focus-ring;
-    @include elevation(lg);
+    @include elevation('lg');
+
     position: relative;
-    width: 100%;
-    max-width: 36rem;
-    max-height: calc(100vh - #{space(8)});
+    z-index: 1;
     display: flex;
     flex-direction: column;
+    width: 100%;
+    max-height: calc(100vh - #{space(8)});
     overflow: hidden;
-
-    &:focus {
-      outline-offset: 2px;
-    }
-  }
-
-  &--sm &__dialog {
-    max-width: 20rem;
-  }
-
-  &--md &__dialog {
-    max-width: 36rem;
-  }
-
-  &--lg &__dialog {
-    max-width: 48rem;
   }
 
   &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: space(4);
-    padding: space(4) space(5);
     border-bottom: 1px solid theme-var('border-default');
   }
 
   &__title {
-    @include text-style(lg, semibold, tight);
+    @extend %ds-reset;
+
     color: theme-var('text-primary');
   }
 
@@ -68,19 +184,14 @@
     @extend %ds-reset;
     @extend %ds-interactive;
     @extend %ds-focus-ring;
-    width: 2.25rem;
-    height: 2.25rem;
-    flex: 0 0 2.25rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0;
-    padding: 0;
+    @include flex-center(0);
+
+    position: relative;
+    flex-shrink: 0;
     border: 1px solid theme-var('border-default');
-    border-radius: radius(full);
+    border-radius: radius('full');
     background-color: theme-var('bg-subtle');
     color: theme-var('text-primary');
-    position: relative;
     font-size: 0;
     line-height: 0;
 
@@ -90,9 +201,8 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 0.625rem;
       height: 2px;
-      border-radius: radius(full);
+      border-radius: radius('full');
       background-color: currentColor;
     }
 
@@ -104,52 +214,42 @@
       transform: translate(-50%, -50%) rotate(-45deg);
     }
 
-    &:hover {
+    &:hover:not(:disabled) {
       border-color: theme-var('border-strong');
       background-color: theme-var('bg-surface');
     }
   }
 
   &__body {
-    @include text-style(base, regular, normal);
+    flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
-    padding: space(5);
     color: theme-var('text-primary');
+
+    p {
+      margin: 0;
+    }
+
+    p + p {
+      margin-top: space(3);
+    }
   }
 
   &__footer {
     display: flex;
-    justify-content: flex-end;
-    align-items: center;
     flex-wrap: wrap;
-    gap: space(3);
-    padding: space(4) space(5);
+    align-items: center;
+    justify-content: flex-end;
     border-top: 1px solid theme-var('border-default');
+    background-color: theme-var('bg-subtle');
   }
 
-  @include respond-to(md) {
-    &__dialog {
-      max-height: calc(100vh - #{space(16)});
-    }
-  }
+  // Escala por defecto (md) y generación automática de variantes sm, md y lg
+  @include apply-modal-size(map.get($modal-sizes, 'md'));
 
-  @media (max-width: 640px) {
-    padding: space(2);
-
-    &__dialog,
-    &--sm &__dialog,
-    &--md &__dialog,
-    &--lg &__dialog {
-      max-width: none;
-      max-height: calc(100vh - #{space(4)});
-    }
-
-    &__header,
-    &__body,
-    &__footer {
-      padding-left: space(4);
-      padding-right: space(4);
+  @each $size, $cfg in $modal-sizes {
+    &--#{$size} {
+      @include apply-modal-size($cfg);
     }
   }
 }

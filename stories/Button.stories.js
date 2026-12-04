@@ -9,11 +9,6 @@ const VARIANT_LABELS = {
   danger: 'Danger',
 };
 
-/**
- * Build a single design-system button.
- * @param {{ label?: string, variant?: string, size?: string, disabled?: boolean, block?: boolean }} options
- * @returns {HTMLButtonElement}
- */
 function createButton({
   label = 'Button',
   variant = 'primary',
@@ -28,13 +23,11 @@ function createButton({
   if (block) {
     classes.push('ds-button--block');
   }
-  button.className = classes.join(' ');
-
   if (disabled) {
-    button.classList.add('ds-button--disabled');
+    classes.push('ds-button--disabled');
     button.disabled = true;
   }
-
+  button.className = classes.join(' ');
   button.textContent = label;
   return button;
 }
@@ -102,7 +95,70 @@ export default {
   render: (args) => createButton(args),
 };
 
-export const Playground = {};
+export const Default = {};
+
+export const Secondary = {
+  args: {
+    label: 'Cancelar',
+    variant: 'secondary',
+  },
+};
+
+export const Outline = {
+  args: {
+    label: 'Ver detalles',
+    variant: 'outline',
+  },
+};
+
+export const Ghost = {
+  args: {
+    label: 'Omitir',
+    variant: 'ghost',
+  },
+};
+
+export const Danger = {
+  args: {
+    label: 'Eliminar elemento',
+    variant: 'danger',
+  },
+};
+
+export const Sizes = {
+  parameters: { controls: { disable: true } },
+  render: () => {
+    const row = createRow();
+    for (const size of SIZES) {
+      row.appendChild(
+        createButton({
+          label: `Tamaño ${size.toUpperCase()}`,
+          variant: 'primary',
+          size,
+        })
+      );
+    }
+    return row;
+  },
+};
+
+export const Disabled = {
+  parameters: { controls: { disable: true } },
+  render: () => {
+    const row = createRow();
+    for (const variant of VARIANTS) {
+      row.appendChild(
+        createButton({
+          label: VARIANT_LABELS[variant],
+          variant,
+          size: 'md',
+          disabled: true,
+        })
+      );
+    }
+    return row;
+  },
+};
 
 export const AllVariants = {
   parameters: { controls: { disable: true } },
@@ -127,25 +183,5 @@ export const AllVariants = {
     }
 
     return stack;
-  },
-};
-
-export const Disabled = {
-  parameters: { controls: { disable: true } },
-  render: () => {
-    const row = createRow();
-
-    for (const variant of VARIANTS) {
-      row.appendChild(
-        createButton({
-          label: VARIANT_LABELS[variant],
-          variant,
-          size: 'md',
-          disabled: true,
-        })
-      );
-    }
-
-    return row;
   },
 };

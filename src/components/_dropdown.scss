@@ -68,8 +68,13 @@
     list-style: none;
   }
 
-  &--open &__menu {
+  &--open:not(&--disabled) &__menu {
     display: block;
+  }
+
+  &--disabled &__trigger {
+    opacity: 0.55;
+    cursor: not-allowed;
   }
 
   &--align-end &__menu {

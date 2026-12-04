@@ -1,23 +1,28 @@
-const DEFAULT_ITEMS = [
-  { type: 'label', text: 'Mi cuenta' },
-  { text: 'Ver perfil' },
-  { text: 'Configuración' },
-  { text: 'Exportar datos', disabled: true },
-  { type: 'separator' },
-  { text: 'Cerrar sesión', danger: true },
-];
+let dropdownCounter = 0;
 
-/**
- * Wires open/close behaviour with Vanilla JS:
- * click on trigger, Escape, click outside, focus leaving the component,
- * and ArrowUp/ArrowDown/Home/End keyboard navigation between items.
- */
-const wireDropdown = (root) => {
+function getItems({ showGroupLabel = true, showDangerItem = true }) {
+  const items = [];
+  if (showGroupLabel) {
+    items.push({ type: 'label', text: 'Mi cuenta' });
+  }
+  items.push(
+    { text: 'Ver perfil' },
+    { text: 'Configuración' },
+    { text: 'Exportar datos', disabled: true }
+  );
+  if (showDangerItem) {
+    items.push({ type: 'separator' }, { text: 'Cerrar sesión', danger: true });
+  }
+  return items;
+}
+
+function wireDropdown(root) {
   const trigger = root.querySelector('.ds-dropdown__trigger');
   const menu = root.querySelector('.ds-dropdown__menu');
   const items = () => [...menu.querySelectorAll('.ds-dropdown__item:not(:disabled)')];
 
   const setOpen = (open, { focusFirst = false } = {}) => {
+    if (trigger.disabled) return;
     root.classList.toggle('ds-dropdown--open', open);
     trigger.setAttribute('aria-expanded', String(open));
     if (open && focusFirst) items()[0]?.focus();
@@ -68,7 +73,6 @@ const wireDropdown = (root) => {
     }
   });
 
-  // Click outside: the listener removes itself once the story is unmounted.
   const onDocumentClick = (event) => {
     if (!root.isConnected) {
       document.removeEventListener('click', onDocumentClick);
@@ -77,43 +81,86 @@ const wireDropdown = (root) => {
     if (!root.contains(event.target)) setOpen(false);
   };
   document.addEventListener('click', onDocumentClick);
-};
+}
 
-const createDropdown = ({ label, align, open, disabled, items = DEFAULT_ITEMS }) => {
+function createDropdown({
+  label,
+  align,
+  open,
+  disabled,
+  showGroupLabel = true,
+  showDangerItem = true,
+  items,
+}) {
+  dropdownCounter += 1;
+  const menuId = `ds-dropdown-menu-${dropdownCounter}`;
+  const resolvedOpen = Boolean(open) && !disabled;
+
   const root = document.createElement('div');
-  root.className = 'ds-dropdown';
-  if (align === 'end') root.classList.add('ds-dropdown--align-end');
-  if (open) root.classList.add('ds-dropdown--open');
+  const classes = ['ds-dropdown'];
+  if (align === 'end') classes.push('ds-dropdown--align-end');
+  if (disabled) classes.push('ds-dropdown--disabled');
+  if (resolvedOpen) classes.push('ds-dropdown--open');
+  root.className = classes.join(' ');
 
-  const menuId = `ds-dropdown-menu-${Math.random().toString(36).slice(2, 8)}`;
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'ds-dropdown__trigger';
+  trigger.setAttribute('aria-haspopup', 'menu');
+  trigger.setAttribute('aria-controls', menuId);
+  trigger.setAttribute('aria-expanded', resolvedOpen ? 'true' : 'false');
+  if (disabled) {
+    trigger.disabled = true;
+  }
+  trigger.append(document.createTextNode(`${label} `));
 
-  const itemHtml = items
-    .map((item) => {
-      if (item.type === 'separator') return '<li role="separator" class="ds-dropdown__separator"></li>';
-      if (item.type === 'label') return `<li role="presentation" class="ds-dropdown__label">${item.text}</li>`;
-      const classes = ['ds-dropdown__item', item.danger ? 'ds-dropdown__item--danger' : '']
-        .filter(Boolean)
-        .join(' ');
-      return `<li role="none"><button type="button" role="menuitem" class="${classes}"${
-        item.disabled ? ' disabled' : ''
-      }>${item.text}</button></li>`;
-    })
-    .join('');
+  const chevron = document.createElement('span');
+  chevron.className = 'ds-dropdown__chevron';
+  chevron.setAttribute('aria-hidden', 'true');
+  trigger.appendChild(chevron);
 
-  root.innerHTML = `
-    <button type="button" class="ds-dropdown__trigger" aria-haspopup="menu"
-            aria-controls="${menuId}" aria-expanded="${open ? 'true' : 'false'}"${disabled ? ' disabled' : ''}>
-      ${label}
-      <span class="ds-dropdown__chevron" aria-hidden="true"></span>
-    </button>
-    <ul class="ds-dropdown__menu" id="${menuId}" role="menu">${itemHtml}</ul>
-  `;
+  const menu = document.createElement('ul');
+  menu.className = 'ds-dropdown__menu';
+  menu.id = menuId;
+  menu.setAttribute('role', 'menu');
 
+  const resolvedItems = items || getItems({ showGroupLabel, showDangerItem });
+  for (const item of resolvedItems) {
+    if (item.type === 'separator') {
+      const sep = document.createElement('li');
+      sep.setAttribute('role', 'separator');
+      sep.className = 'ds-dropdown__separator';
+      menu.appendChild(sep);
+    } else if (item.type === 'label') {
+      const lbl = document.createElement('li');
+      lbl.setAttribute('role', 'presentation');
+      lbl.className = 'ds-dropdown__label';
+      lbl.textContent = item.text;
+      menu.appendChild(lbl);
+    } else {
+      const li = document.createElement('li');
+      li.setAttribute('role', 'none');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('role', 'menuitem');
+      btn.className = item.danger
+        ? 'ds-dropdown__item ds-dropdown__item--danger'
+        : 'ds-dropdown__item';
+      if (item.disabled) {
+        btn.disabled = true;
+      }
+      btn.textContent = item.text;
+      li.appendChild(btn);
+      menu.appendChild(li);
+    }
+  }
+
+  root.append(trigger, menu);
   wireDropdown(root);
   return root;
-};
+}
 
-const stage = (child, justify = 'flex-start') => {
+function stage(child, justify = 'flex-start') {
   const wrapper = document.createElement('div');
   wrapper.style.minHeight = '280px';
   wrapper.style.display = 'flex';
@@ -121,23 +168,11 @@ const stage = (child, justify = 'flex-start') => {
   wrapper.style.alignItems = 'flex-start';
   wrapper.appendChild(child);
   return wrapper;
-};
+}
 
 export default {
   title: 'Components/Dropdown',
   tags: ['autodocs'],
-  parameters: {
-    docs: {
-      description: {
-        component:
-          'Botón disparador con menú contextual flotante (`@include elevation(md)` + `@extend %ds-surface-card`). ' +
-          'Soporta etiquetas de grupo, separador, ítems deshabilitados y la opción destructiva `danger`. ' +
-          'Interacción con Vanilla JS: clic, `Esc`, clic fuera y navegación con flechas. ' +
-          'Clases: `.ds-dropdown`, `--open`, `--align-end`, `__trigger`, `__menu`, `__item`, `__item--danger`, ' +
-          '`__separator`, `__label`.',
-      },
-    },
-  },
   argTypes: {
     label: {
       control: 'text',
@@ -146,15 +181,23 @@ export default {
     align: {
       control: { type: 'inline-radio' },
       options: ['start', 'end'],
-      description: 'Alineación del menú respecto al disparador',
+      description: 'Alineación horizontal del menú respecto al disparador',
     },
     open: {
       control: 'boolean',
-      description: 'Estado inicial abierto/cerrado',
+      description: 'Estado inicial abierto/cerrado (ignorado si disabled está activo)',
     },
     disabled: {
       control: 'boolean',
       description: 'Deshabilita el disparador',
+    },
+    showGroupLabel: {
+      control: 'boolean',
+      description: 'Muestra la cabecera de grupo en el menú',
+    },
+    showDangerItem: {
+      control: 'boolean',
+      description: 'Muestra el separador y la acción destructiva',
     },
   },
   args: {
@@ -162,6 +205,8 @@ export default {
     align: 'start',
     open: false,
     disabled: false,
+    showGroupLabel: true,
+    showDangerItem: true,
   },
   render: (args) => stage(createDropdown(args), args.align === 'end' ? 'flex-end' : 'flex-start'),
 };
@@ -207,5 +252,43 @@ export const SoloAcciones = {
 export const Deshabilitado = {
   args: {
     disabled: true,
+    open: false,
+  },
+};
+
+export const AllVariants = {
+  parameters: { controls: { disable: true } },
+  render: () => {
+    const grid = document.createElement('div');
+    grid.style.display = 'grid';
+    grid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(15rem, 1fr))';
+    grid.style.gap = '1.5rem';
+    grid.style.minHeight = '280px';
+    grid.style.alignItems = 'start';
+
+    const closedBox = document.createElement('div');
+    closedBox.appendChild(
+      createDropdown({ label: 'Cerrado', align: 'start', open: false, disabled: false })
+    );
+
+    const openStartBox = document.createElement('div');
+    openStartBox.appendChild(
+      createDropdown({ label: 'Abierto (Start)', align: 'start', open: true, disabled: false })
+    );
+
+    const openEndBox = document.createElement('div');
+    openEndBox.style.display = 'flex';
+    openEndBox.style.justifyContent = 'flex-end';
+    openEndBox.appendChild(
+      createDropdown({ label: 'Abierto (End)', align: 'end', open: true, disabled: false })
+    );
+
+    const disabledBox = document.createElement('div');
+    disabledBox.appendChild(
+      createDropdown({ label: 'Deshabilitado', align: 'start', open: false, disabled: true })
+    );
+
+    grid.append(closedBox, openStartBox, openEndBox, disabledBox);
+    return grid;
   },
 };

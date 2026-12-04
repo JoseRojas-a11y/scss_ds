@@ -33,7 +33,7 @@ const createAvatar = ({ type, initials, name, size, status, shape }) => {
     const span = document.createElement('span');
     span.className = 'ds-avatar__initials';
     span.setAttribute('aria-hidden', 'true');
-    span.textContent = (initials || '?').slice(0, 2);
+    span.textContent = (initials || '?').trim().slice(0, 2).toUpperCase() || '?';
     return span;
   };
 
@@ -146,11 +146,13 @@ export const Redondeado = {
 
 export const Tamanos = {
   name: 'Tamaños',
+  parameters: { controls: { disable: true } },
   render: (args) =>
     row(['sm', 'md', 'lg', 'xl'].map((size) => createAvatar({ ...args, size }))),
 };
 
 export const Estados = {
+  parameters: { controls: { disable: true } },
   render: (args) =>
     row(
       ['online', 'busy', 'offline'].map((status) =>
@@ -160,6 +162,7 @@ export const Estados = {
 };
 
 export const Grupo = {
+  parameters: { controls: { disable: true } },
   render: () => {
     const group = document.createElement('div');
     group.className = 'ds-avatar-group';
@@ -174,5 +177,64 @@ export const Grupo = {
       );
     });
     return group;
+  },
+};
+
+export const AllVariants = {
+  parameters: { controls: { disable: true } },
+  render: () => {
+    const stack = document.createElement('div');
+    stack.style.display = 'flex';
+    stack.style.flexDirection = 'column';
+    stack.style.gap = '1.25rem';
+
+    const sizesRow = row(
+      ['sm', 'md', 'lg', 'xl'].map((size) =>
+        createAvatar({
+          type: 'initials',
+          initials: 'AT',
+          name: `Tamaño ${size}`,
+          size,
+          status: 'none',
+          shape: 'circle',
+        })
+      )
+    );
+
+    const statusesRow = row(
+      ['online', 'busy', 'offline', 'none'].map((status) =>
+        createAvatar({
+          type: 'initials',
+          initials: 'LR',
+          name: `Estado ${status}`,
+          size: 'lg',
+          status,
+          shape: 'circle',
+        })
+      )
+    );
+
+    const shapesRow = row([
+      createAvatar({ type: 'initials', initials: 'MC', name: 'Iniciales círculo', size: 'lg', status: 'online', shape: 'circle' }),
+      createAvatar({ type: 'initials', initials: 'MC', name: 'Iniciales redondeado', size: 'lg', status: 'online', shape: 'rounded' }),
+      createAvatar({ type: 'image', initials: 'MC', name: 'Imagen círculo', size: 'lg', status: 'busy', shape: 'circle' }),
+      createAvatar({ type: 'image', initials: 'MC', name: 'Imagen redondeado', size: 'lg', status: 'offline', shape: 'rounded' }),
+    ]);
+
+    const group = document.createElement('div');
+    group.className = 'ds-avatar-group';
+    [
+      { initials: 'AT', name: 'Ana Torres' },
+      { initials: 'LR', name: 'Luis Ramos' },
+      { type: 'image', initials: 'MC', name: 'María Castro' },
+      { initials: '+3', name: '3 personas más' },
+    ].forEach((person) => {
+      group.appendChild(
+        createAvatar({ type: 'initials', size: 'md', status: 'none', shape: 'circle', ...person })
+      );
+    });
+
+    stack.append(sizesRow, statusesRow, shapesRow, group);
+    return stack;
   },
 };
