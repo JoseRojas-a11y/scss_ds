@@ -1,0 +1,166 @@
+@use 'sass:map';
+@use '../core' as *;
+
+// Toast — compact notification with a lateral accent border.
+// Variants are declared once in a map of *semantic token names* and expanded by
+// an @each loop: adding a variant means adding one map entry, no extra CSS.
+
+$toast-variants: (
+  'neutral': (
+    'accent': 'border-strong',
+    'icon-bg': 'bg-subtle',
+    'icon-text': 'text-primary',
+  ),
+  'success': (
+    'accent': 'status-success-text',
+    'icon-bg': 'status-success-bg',
+    'icon-text': 'status-success-text',
+  ),
+  'warning': (
+    'accent': 'status-warning-text',
+    'icon-bg': 'status-warning-bg',
+    'icon-text': 'status-warning-text',
+  ),
+  'danger': (
+    'accent': 'status-danger-text',
+    'icon-bg': 'status-danger-bg',
+    'icon-text': 'status-danger-text',
+  ),
+);
+
+$toast-positions: (
+  'top-right': (
+    'top': space(4),
+    'right': space(4),
+    'direction': column,
+  ),
+  'bottom-right': (
+    'bottom': space(4),
+    'right': space(4),
+    'direction': column-reverse,
+  ),
+);
+
+// Stacking region that anchors toasts to a viewport corner.
+.ds-toast-region {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: space(3);
+  width: min(24rem, calc(100vw - #{space(8)}));
+  pointer-events: none;
+
+  // Anchors to the nearest positioned ancestor instead of the viewport
+  // (used for embedded previews such as documentation pages).
+  &--contained {
+    position: absolute;
+  }
+
+  @each $position, $cfg in $toast-positions {
+    &--#{$position} {
+      flex-direction: map.get($cfg, 'direction');
+
+      @each $side in ('top', 'right', 'bottom') {
+        @if map.has-key($cfg, $side) {
+          #{$side}: map.get($cfg, $side);
+        }
+      }
+    }
+  }
+
+  > * {
+    pointer-events: auto;
+  }
+}
+
+.ds-toast {
+  // @extend justified: a toast is a themed surface exactly like Card/Dropdown,
+  // so it reuses the shared surface selector group instead of redeclaring it.
+  @extend %ds-reset;
+  @extend %ds-surface-card;
+  @include elevation(lg);
+  @include text-style(sm);
+
+  display: flex;
+  align-items: flex-start;
+  gap: space(3);
+  width: 100%;
+  padding: space(3) space(4);
+  border-left-width: space(1);
+  border-left-style: solid;
+  color: theme-var('text-primary');
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ds-toast-in 200ms ease-out;
+  }
+
+  &__icon {
+    @include flex-center(0);
+    @include text-style(xs, bold, tight);
+
+    flex-shrink: 0;
+    width: space(6);
+    height: space(6);
+    border-radius: radius(full);
+  }
+
+  &__content {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__title {
+    @include text-style(sm, semibold, tight);
+
+    margin-bottom: space(1);
+  }
+
+  &__message {
+    color: theme-var('text-secondary');
+  }
+
+  &__close {
+    @extend %ds-reset;
+    @extend %ds-interactive;
+    @extend %ds-focus-ring;
+    @include flex-center(0);
+    @include text-style(lg, regular, tight);
+
+    flex-shrink: 0;
+    width: space(6);
+    height: space(6);
+    border: 0;
+    border-radius: radius(sm);
+    background-color: transparent;
+    color: theme-var('text-secondary');
+
+    &:hover {
+      background-color: theme-var('bg-subtle');
+      color: theme-var('text-primary');
+    }
+  }
+
+  @each $variant, $cfg in $toast-variants {
+    &--#{$variant} {
+      border-left-color: theme-var(map.get($cfg, 'accent'));
+
+      .ds-toast__icon {
+        background-color: theme-var(map.get($cfg, 'icon-bg'));
+        color: theme-var(map.get($cfg, 'icon-text'));
+      }
+    }
+  }
+}
+
+@keyframes ds-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(space(2));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

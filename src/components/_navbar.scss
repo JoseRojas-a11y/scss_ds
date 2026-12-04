@@ -1,0 +1,189 @@
+@use '../core' as *;
+
+// Navbar — global navigation bar.
+// Layout (mobile-first): brand + actions + toggle on the first row, menu collapses
+// below as a full-width column. From `md` up, the menu sits centered inline and
+// the toggle disappears. Every color comes from a semantic theme token, so the
+// component re-skins automatically for any brand registered in $themes.
+
+.ds-navbar {
+  // @extend justified: the reset is identical across every component, so sharing
+  // one selector group avoids emitting the same 4 declarations per component.
+  @extend %ds-reset;
+  @include text-style(sm, medium);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: space(2) space(4);
+  width: 100%;
+  padding: space(3) space(4);
+  background-color: theme-var('bg-surface');
+  border-bottom: 1px solid theme-var('border-default');
+  color: theme-var('text-primary');
+
+  &--sticky {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    @include elevation(sm);
+  }
+
+  // Brand / logo (left)
+  &__brand {
+    @extend %ds-focus-ring;
+    @include text-style(lg, bold, tight);
+
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: space(2);
+    border-radius: radius(sm);
+    color: theme-var('text-primary');
+    text-decoration: none;
+  }
+
+  &__logo {
+    @include flex-center(0);
+    @include text-style(sm, bold, tight);
+
+    flex-shrink: 0;
+    width: space(8);
+    height: space(8);
+    border-radius: radius(md);
+    // action-primary / action-primary-text is a WCAG-validated pair in every theme.
+    background-color: theme-var('action-primary');
+    color: theme-var('action-primary-text');
+  }
+
+  // Navigation links (center)
+  &__menu {
+    @extend %ds-reset;
+
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    gap: space(1);
+    order: 10;
+    padding-top: space(2);
+    border-top: 1px solid theme-var('border-default');
+    list-style: none;
+
+    @include respond-to(md) {
+      display: flex;
+      flex: 0 0 auto;
+      flex-direction: row;
+      order: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+
+  &--open &__menu {
+    display: flex;
+  }
+
+  &__link {
+    @extend %ds-interactive;
+    @extend %ds-focus-ring;
+
+    display: block;
+    padding: space(2) space(3);
+    border-radius: radius(md);
+    color: theme-var('text-secondary');
+    text-decoration: none;
+
+    &:hover {
+      background-color: theme-var('bg-subtle');
+      color: theme-var('text-primary');
+    }
+
+    &--active,
+    &[aria-current='page'] {
+      background-color: theme-var('bg-subtle');
+      color: theme-var('text-primary');
+      box-shadow: inset 3px 0 0 theme-var('action-primary');
+
+      @include respond-to(md) {
+        box-shadow: inset 0 -2px 0 theme-var('action-primary');
+      }
+    }
+  }
+
+  // Actions (right). On mobile they move into the collapsible panel, below the links.
+  &__actions {
+    display: none;
+    flex-basis: 100%;
+    align-items: center;
+    gap: space(2);
+    order: 11;
+
+    @include respond-to(md) {
+      display: flex;
+      flex: 1 1 auto;
+      justify-content: flex-end;
+      order: 0;
+    }
+  }
+
+  &--open &__actions {
+    display: flex;
+  }
+
+  &__action {
+    @extend %ds-reset;
+    @extend %ds-interactive;
+    @extend %ds-focus-ring;
+    @include text-style(sm, semibold, tight);
+    @include button-variant('action-primary', 'action-primary-text', 'action-primary-hover');
+
+    padding: space(2) space(4);
+    border: 1px solid transparent;
+    border-radius: radius(md);
+    white-space: nowrap;
+
+    &--ghost {
+      border-color: theme-var('border-default');
+      background-color: transparent;
+      color: theme-var('text-primary');
+
+      &:hover:not(:disabled) {
+        border-color: theme-var('border-strong');
+        background-color: theme-var('bg-subtle');
+      }
+    }
+  }
+
+  // Hamburger toggle (mobile only)
+  &__toggle {
+    @extend %ds-reset;
+    @extend %ds-interactive;
+    @extend %ds-focus-ring;
+    @include flex-center(0);
+
+    flex-direction: column;
+    gap: space(1);
+    width: space(10);
+    height: space(10);
+    border: 1px solid theme-var('border-default');
+    border-radius: radius(md);
+    background-color: transparent;
+    color: theme-var('text-primary');
+
+    &:hover {
+      background-color: theme-var('bg-subtle');
+    }
+
+    @include respond-to(md) {
+      display: none;
+    }
+  }
+
+  &__toggle-bar {
+    display: block;
+    width: space(5);
+    height: 2px;
+    border-radius: radius(full);
+    background-color: currentColor;
+  }
+}
