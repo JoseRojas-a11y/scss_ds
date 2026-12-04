@@ -1,0 +1,71 @@
+@use '../core' as *;
+
+// Badge — etiqueta compacta de estado o categoría (no interactiva).
+// Variantes: neutral | primary | success | warning | danger
+// Tamaños:   sm | md · Modificador: --pill (radius full)
+//
+// Placeholders justificados:
+//   %ds-reset → normaliza box-sizing, márgenes y familia tipográfica.
+//   (%ds-focus-ring y %ds-interactive NO aplican: el badge no recibe foco ni
+//    interacción. %ds-surface-card tampoco: no es una superficie contenedora.)
+.ds-badge {
+  @extend %ds-reset;
+
+  @include flex-center(1);
+  @include text-style('sm', 'medium', 'tight');
+
+  padding: space(1) space(2);
+  border: 1px solid transparent;
+  border-radius: radius('sm');
+  white-space: nowrap;
+  user-select: none;
+
+  // --- Variantes semánticas -------------------------------------------------
+  &--neutral {
+    background-color: theme-var('bg-subtle');
+    border-color: theme-var('border-default');
+    color: theme-var('text-primary');
+  }
+
+  &--primary {
+    background-color: theme-var('action-primary');
+    color: theme-var('action-primary-text');
+  }
+
+  &--success {
+    background-color: theme-var('status-success-bg');
+    color: theme-var('status-success-text');
+  }
+
+  &--warning {
+    background-color: theme-var('status-warning-bg');
+    color: theme-var('status-warning-text');
+  }
+
+  &--danger {
+    background-color: theme-var('status-danger-bg');
+    color: theme-var('status-danger-text');
+  }
+
+  // --- Tamaños --------------------------------------------------------------
+  &--sm {
+    @include text-style('xs', 'medium', 'tight');
+
+    gap: space(0);
+    padding: 0 space(2);
+    border-radius: radius('sm');
+  }
+
+  &--md {
+    @include text-style('sm', 'medium', 'tight');
+
+    gap: space(1);
+    padding: space(1) space(2);
+    border-radius: radius('sm');
+  }
+
+  // --- Modificador pill -----------------------------------------------------
+  &--pill {
+    border-radius: radius('full');
+  }
+}

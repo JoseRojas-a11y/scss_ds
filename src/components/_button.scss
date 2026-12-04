@@ -1,0 +1,119 @@
+@use '../core' as *;
+
+// Button — acción principal del sistema.
+// Variantes: primary | secondary | outline | ghost | danger
+// Tamaños:   sm | md | lg
+// Modificador opcional: --block (ancho completo)
+//
+// Placeholders justificados:
+//   %ds-reset      → normaliza box-sizing, márgenes y familia tipográfica.
+//   %ds-interactive → transiciones + cursor de puntero propios de un control.
+//   %ds-focus-ring → anillo de foco visible (accesibilidad AA).
+.ds-button {
+  @extend %ds-reset;
+  @extend %ds-interactive;
+  @extend %ds-focus-ring;
+
+  @include flex-center(2);
+  @include text-style('base', 'semibold', 'tight');
+
+  padding: space(2) space(4);
+  border: 1px solid transparent;
+  border-radius: radius('md');
+  background-color: transparent;
+  color: theme-var('text-primary');
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  // --- Variantes de color ---------------------------------------------------
+  &--primary {
+    @include button-variant('action-primary', 'action-primary-text', 'action-primary-hover');
+  }
+
+  &--secondary {
+    @include button-variant('bg-subtle', 'text-primary', 'bg-surface');
+    border-color: theme-var('border-default');
+  }
+
+  &--outline {
+    background-color: transparent;
+    border-color: theme-var('border-strong');
+    color: theme-var('text-primary');
+
+    &:hover:not(:disabled) {
+      background-color: theme-var('bg-subtle');
+      border-color: theme-var('border-strong');
+    }
+  }
+
+  &--ghost {
+    background-color: transparent;
+    border-color: transparent;
+    color: theme-var('text-primary');
+
+    &:hover:not(:disabled) {
+      background-color: theme-var('bg-subtle');
+    }
+  }
+
+  // Variante sólida de peligro: usa el par validado status-danger-text /
+  // status-danger-bg (WCAG AA en los 3 temas) e invierte los tokens en hover,
+  // sin necesidad de un token *-hover inexistente en el core.
+  &--danger {
+    background-color: theme-var('status-danger-text');
+    border-color: transparent;
+    color: theme-var('bg-surface');
+
+    &:hover:not(:disabled) {
+      background-color: theme-var('status-danger-bg');
+      color: theme-var('status-danger-text');
+    }
+  }
+
+  // --- Tamaños --------------------------------------------------------------
+  &--sm {
+    @include text-style('sm', 'medium', 'tight');
+
+    gap: space(1);
+    padding: space(1) space(3);
+    border-radius: radius('sm');
+  }
+
+  &--md {
+    @include text-style('base', 'semibold', 'tight');
+
+    gap: space(2);
+    padding: space(2) space(5);
+    border-radius: radius('md');
+  }
+
+  &--lg {
+    @include text-style('lg', 'semibold', 'tight');
+
+    gap: space(3);
+    padding: space(3) space(6);
+    border-radius: radius('lg');
+  }
+
+  // --- Modificador de ancho -------------------------------------------------
+  &--block {
+    display: flex;
+    width: 100%;
+  }
+
+  // --- Estado deshabilitado -------------------------------------------------
+  // Se activa con el atributo [disabled] o con la clase `ds-button--disabled`
+  // (helper visual de Storybook que siempre acompaña al atributo, de modo que
+  // el mixin `button-variant` ya anula el hover con `:hover:not(:disabled)`).
+  &:disabled,
+  &--disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
