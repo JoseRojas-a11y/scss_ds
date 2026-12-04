@@ -1,30 +1,38 @@
-let modalInstanceCounter = 0;
+const SIZES = ['sm', 'md', 'lg'];
 
-const EXTRA_PARAGRAPHS = [
-  'Este bloque de contenido extiende la altura del diálogo para demostrar el desplazamiento vertical dentro de .ds-modal__body manteniendo visibles el encabezado y el pie de acciones.',
-  'Los espaciados, bordes y tipografía provienen exclusivamente de tokens semánticos del DSL, adaptándose automáticamente a los temas light, dark, brand-alt y brand-emerald.',
-  'En vistas pequeñas el diálogo ocupa el ancho disponible sin desbordarse, mientras que en vistas amplias respeta el límite de cada variante (20rem, 36rem y 48rem).',
-  'La navegación por teclado mantiene atrapado el foco entre el botón de cierre, Cancelar y Confirmar, y permite cerrar el diálogo con la tecla Escape.',
+const SCROLL_PARAGRAPHS = [
+  'El cuerpo del diálogo (.ds-modal__body) posee desplazamiento vertical independiente cuando su contenido supera la altura máxima disponible, manteniendo siempre visibles el encabezado y el pie de acciones.',
+  'Cada variante de tamaño escala simultáneamente el ancho máximo del contenedor (20rem, 32rem, 44rem), la jerarquía tipográfica del título y cuerpo, el tamaño del botón de cierre, los espaciados internos y los botones de acción.',
+  'Todos los colores provienen de tokens semánticos del DSL mediante theme-var(...), garantizando contraste WCAG AA en los temas light, dark, brand-alt y brand-emerald.',
+  'La gestión de teclado permite cerrar el modal con la tecla Escape y mantiene atrapado el foco dentro del diálogo mediante Tab y Shift + Tab.',
 ];
 
-function buildModalElement({
-  title,
-  size,
-  body,
-  longContent = false,
-  open = false,
+let modalCounter = 0;
+
+function createModalDom({
+  size = 'md',
+  title = 'Confirmar cambios del sistema',
+  body = 'Revisa el impacto tipográfico, el espaciado y la jerarquía visual antes de aplicar los cambios en el tema activo.',
+  scrollable = false,
+  showFooter = true,
+  open = true,
+  contained = true,
   inline = false,
 }) {
-  modalInstanceCounter += 1;
-  const instanceId = `ds-modal-${modalInstanceCounter}`;
-  const titleId = `${instanceId}-title`;
+  modalCounter += 1;
+  const modalId = `ds-modal-${modalCounter}`;
+  const titleId = `${modalId}-title`;
 
   const modal = document.createElement('div');
-  modal.id = instanceId;
-  modal.className = `ds-modal ds-modal--${size}`;
+  modal.id = modalId;
+
+  const modalClasses = ['ds-modal', `ds-modal--${size}`];
   if (inline) {
-    modal.classList.add('ds-modal--inline');
+    modalClasses.push('ds-modal--inline');
+  } else if (contained) {
+    modalClasses.push('ds-modal--contained');
   }
+  modal.className = modalClasses.join(' ');
   modal.hidden = !open && !inline;
 
   const backdrop = document.createElement('div');
@@ -52,38 +60,48 @@ function buildModalElement({
   closeButton.setAttribute('aria-label', 'Cerrar modal');
   closeButton.textContent = '×';
 
+  header.append(heading, closeButton);
+
   const bodyEl = document.createElement('div');
   bodyEl.className = 'ds-modal__body';
 
-  const mainParagraph = document.createElement('p');
-  mainParagraph.textContent = body;
-  bodyEl.appendChild(mainParagraph);
+  const leadParagraph = document.createElement('p');
+  leadParagraph.textContent = body;
+  bodyEl.appendChild(leadParagraph);
 
-  if (longContent) {
-    for (const text of EXTRA_PARAGRAPHS) {
-      const extraParagraph = document.createElement('p');
-      extraParagraph.style.marginTop = '0.75rem';
-      extraParagraph.textContent = text;
-      bodyEl.appendChild(extraParagraph);
+  if (scrollable) {
+    for (const paragraphText of SCROLL_PARAGRAPHS) {
+      const p = document.createElement('p');
+      p.textContent = paragraphText;
+      bodyEl.appendChild(p);
     }
   }
 
-  const footer = document.createElement('footer');
-  footer.className = 'ds-modal__footer';
+  dialog.append(header, bodyEl);
 
-  const cancelButton = document.createElement('button');
-  cancelButton.type = 'button';
-  cancelButton.className = 'ds-button ds-button--secondary ds-button--sm';
-  cancelButton.textContent = 'Cancelar';
+  const focusableControls = [closeButton];
+  let cancelButton = null;
+  let confirmButton = null;
 
-  const confirmButton = document.createElement('button');
-  confirmButton.type = 'button';
-  confirmButton.className = 'ds-button ds-button--primary ds-button--sm';
-  confirmButton.textContent = 'Confirmar';
+  if (showFooter) {
+    const footer = document.createElement('footer');
+    footer.className = 'ds-modal__footer';
 
-  header.append(heading, closeButton);
-  footer.append(cancelButton, confirmButton);
-  dialog.append(header, bodyEl, footer);
+    cancelButton = document.createElement('button');
+    cancelButton.type = 'button';
+    cancelButton.className = `ds-button ds-button--secondary ds-button--${size}`;
+    cancelButton.textContent = 'Cancelar';
+
+    confirmButton = document.createElement('button');
+    confirmButton.type = 'button';
+    confirmButton.className = `ds-button ds-button--primary ds-button--${size}`;
+    confirmButton.textContent = 'Confirmar';
+
+    footer.append(cancelButton, confirmButton);
+    dialog.appendChild(footer);
+    focusableControls.push(cancelButton, confirmButton);
+  }
+
   modal.append(backdrop, dialog);
 
   return {
@@ -92,159 +110,225 @@ function buildModalElement({
     closeButton,
     cancelButton,
     confirmButton,
+    focusableControls,
   };
+}
+
+function createInteractiveModal(args) {
+  const root = document.createElement('div');
+  root.style.display = 'flex';
+  root.style.flexDirection = 'column';
+  root.style.alignItems = 'flex-start';
+  root.style.gap = '0.75rem';
+  root.style.width = '100%';
+
+  const triggerBar = document.createElement('div');
+  const openButton = document.createElement('button');
+  openButton.type = 'button';
+  openButton.className = `ds-button ds-button--primary ds-button--${args.size}`;
+  openButton.textContent = `Abrir modal (${args.size.toUpperCase()})`;
+  triggerBar.appendChild(openButton);
+
+  const {
+    modal,
+    backdrop,
+    closeButton,
+    cancelButton,
+    confirmButton,
+    focusableControls,
+  } = createModalDom(args);
+
+  const syncState = (isOpen, restoreFocus = false) => {
+    modal.hidden = !isOpen;
+    triggerBar.hidden = Boolean(args.contained) && isOpen;
+    openButton.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (restoreFocus && !isOpen) {
+      openButton.focus();
+    }
+  };
+
+  openButton.setAttribute('aria-controls', modal.id);
+  syncState(Boolean(args.open), false);
+
+  openButton.addEventListener('click', () => {
+    syncState(true, false);
+    closeButton.focus();
+  });
+
+  const handleClose = () => syncState(false, true);
+
+  closeButton.addEventListener('click', handleClose);
+  backdrop.addEventListener('click', handleClose);
+  if (cancelButton) cancelButton.addEventListener('click', handleClose);
+  if (confirmButton) confirmButton.addEventListener('click', handleClose);
+
+  modal.addEventListener('keydown', (event) => {
+    if (modal.hidden) return;
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      handleClose();
+      return;
+    }
+
+    if (event.key === 'Tab') {
+      const enabled = focusableControls.filter((el) => !el.disabled);
+      if (enabled.length === 0) return;
+      const first = enabled[0];
+      const last = enabled[enabled.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  root.append(triggerBar, modal);
+  return root;
 }
 
 export default {
   title: 'Components/Modal',
   tags: ['autodocs'],
   argTypes: {
+    size: {
+      control: { type: 'inline-radio' },
+      options: SIZES,
+      description: 'Escala integral del modal: tipografía, espaciado, controles y ancho máximo (sm, md, lg)',
+    },
     title: {
       control: 'text',
-      description: 'Título visible del diálogo',
-    },
-    size: {
-      control: { type: 'select' },
-      options: ['sm', 'md', 'lg'],
-      description: 'Ancho máximo del diálogo (20rem, 36rem o 48rem)',
-    },
-    open: {
-      control: 'boolean',
-      description: 'Mantiene el modal abierto para probar cambios en Controls en vivo',
+      description: 'Título del encabezado del diálogo',
     },
     body: {
       control: 'text',
-      description: 'Contenido principal del cuerpo del modal',
+      description: 'Texto principal del cuerpo del diálogo',
     },
-    longContent: {
+    open: {
       control: 'boolean',
-      description: 'Agrega contenido extenso para demostrar el scroll vertical',
+      description: 'Estado abierto/cerrado del modal',
+    },
+    scrollable: {
+      control: 'boolean',
+      description: 'Agrega párrafos extensos para demostrar el scroll vertical del cuerpo',
+    },
+    showFooter: {
+      control: 'boolean',
+      description: 'Muestra u oculta el pie de acciones',
+    },
+    contained: {
+      control: 'boolean',
+      description: 'Ancla el modal al área de vista previa (desactívalo para probar overlay fixed de pantalla completa)',
     },
   },
   args: {
-    title: 'Confirmar cambios',
     size: 'md',
-    open: false,
-    body: 'Los cambios se aplicarán al sistema de diseño actual.',
-    longContent: false,
+    title: 'Confirmar cambios del sistema',
+    body: 'Revisa el impacto tipográfico, el espaciado y la jerarquía visual antes de aplicar los cambios en el tema activo.',
+    open: true,
+    scrollable: false,
+    showFooter: true,
+    contained: true,
   },
-  render: ({ title, size, open, body, longContent }) => {
-    const wrapper = document.createElement('div');
-
-    const openButton = document.createElement('button');
-    openButton.type = 'button';
-    openButton.className = 'ds-button ds-button--primary ds-button--md';
-    openButton.textContent = `Abrir modal (${size.toUpperCase()})`;
-
-    const { modal, backdrop, closeButton, cancelButton, confirmButton } = buildModalElement({
-      title,
-      size,
-      body,
-      longContent,
-      open,
-    });
-
-    openButton.setAttribute('aria-controls', modal.id);
-    openButton.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) {
-      openButton.inert = true;
-    }
-
-    let previousFocus = null;
-
-    const closeModal = () => {
-      modal.hidden = true;
-      openButton.inert = false;
-      openButton.setAttribute('aria-expanded', 'false');
-      if (previousFocus) previousFocus.focus();
-    };
-
-    const openModal = () => {
-      previousFocus = document.activeElement;
-      modal.hidden = false;
-      openButton.inert = true;
-      openButton.setAttribute('aria-expanded', 'true');
-      closeButton.focus();
-    };
-
-    openButton.addEventListener('click', openModal);
-    closeButton.addEventListener('click', closeModal);
-    cancelButton.addEventListener('click', closeModal);
-    backdrop.addEventListener('click', closeModal);
-    confirmButton.addEventListener('click', closeModal);
-
-    wrapper.addEventListener('keydown', (event) => {
-      if (modal.hidden) return;
-
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        closeModal();
-        return;
-      }
-
-      if (event.key === 'Tab') {
-        const focusable = [closeButton, cancelButton, confirmButton].filter(
-          (element) => !element.disabled
-        );
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    });
-
-    wrapper.append(openButton, modal);
-    return wrapper;
-  },
+  render: (args) => createInteractiveModal(args),
 };
 
 export const Default = {};
 
 export const Small = {
-  args: { title: 'Confirmar acción', size: 'sm' },
+  args: {
+    size: 'sm',
+    title: 'Confirmar acción rápida',
+    body: 'Variante compacta con escala tipográfica reducida y botones pequeños.',
+    open: true,
+  },
 };
 
 export const Large = {
-  args: { title: 'Configuración avanzada', size: 'lg' },
+  args: {
+    size: 'lg',
+    title: 'Configuración avanzada multi-marca',
+    body: 'Variante amplia con título destacado (2xl), lectura holgada (lg) y controles de tamaño grande.',
+    open: true,
+  },
 };
 
 export const WithScroll = {
   args: {
-    title: 'Términos y condiciones',
     size: 'md',
-    longContent: true,
+    title: 'Términos y alcance del sistema',
+    scrollable: true,
+    open: true,
+  },
+};
+
+export const FullViewportOverlay = {
+  name: 'Overlay pantalla completa',
+  args: {
+    size: 'md',
+    open: false,
+    contained: false,
   },
 };
 
 export const AllVariants = {
   parameters: { controls: { disable: true } },
   render: () => {
-    const container = document.createElement('div');
-    container.style.display = 'grid';
-    container.style.gap = '1.5rem';
+    const stack = document.createElement('div');
+    stack.style.display = 'flex';
+    stack.style.flexDirection = 'column';
+    stack.style.gap = '2rem';
+    stack.style.width = '100%';
 
-    const sizes = [
-      { size: 'sm', title: 'Small (20rem / 320px)', body: 'Diálogo compacto para confirmaciones rápidas.' },
-      { size: 'md', title: 'Medium (36rem / 576px)', body: 'Tamaño estándar para formularios o mensajes breves.' },
-      { size: 'lg', title: 'Large (48rem / 768px)', body: 'Diálogo amplio para configuraciones detalladas o tablas.' },
+    const variants = [
+      {
+        label: 'Small (sm) — Ancho 20rem · Título base (1rem) · Cuerpo sm (0.8rem) · Botones sm',
+        opts: {
+          size: 'sm',
+          title: 'Diálogo pequeño (SM)',
+          body: 'Ideal para confirmaciones breves y avisos puntuales con densidad compacta.',
+          inline: true,
+        },
+      },
+      {
+        label: 'Medium (md) — Ancho 32rem · Título xl (1.563rem) · Cuerpo base (1rem) · Botones md',
+        opts: {
+          size: 'md',
+          title: 'Diálogo mediano (MD)',
+          body: 'Escala equilibrada por defecto para formularios cortos y confirmaciones estándar.',
+          inline: true,
+        },
+      },
+      {
+        label: 'Large (lg) — Ancho 44rem · Título 2xl (1.953rem) · Cuerpo lg (1.25rem) · Botones lg',
+        opts: {
+          size: 'lg',
+          title: 'Diálogo grande (LG)',
+          body: 'Escala amplia con jerarquía tipográfica prominente y mayor aire interior para vistas complejas.',
+          inline: true,
+        },
+      },
     ];
 
-    for (const item of sizes) {
-      const { modal } = buildModalElement({
-        title: item.title,
-        size: item.size,
-        body: item.body,
-        inline: true,
-      });
-      container.appendChild(modal);
+    for (const item of variants) {
+      const section = document.createElement('div');
+      section.style.width = '100%';
+
+      const caption = document.createElement('p');
+      caption.textContent = item.label;
+      caption.style.margin = '0 0 0.5rem';
+      caption.style.fontSize = '0.8rem';
+      caption.style.color = 'var(--ds-text-secondary)';
+
+      const { modal } = createModalDom(item.opts);
+      section.append(caption, modal);
+      stack.appendChild(section);
     }
 
-    return container;
+    return stack;
   },
 };
