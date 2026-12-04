@@ -3,7 +3,10 @@ const path = require('path');
 const sass = require('sass');
 const { extractThemesFromCss } = require('../build/wcag-validator');
 
-const SRC_DIR = path.resolve(__dirname, '../src');
+const ROOT_DIR = path.resolve(__dirname, '..');
+const SRC_DIR = path.join(ROOT_DIR, 'src');
+const COMPONENTS_DIR = path.join(SRC_DIR, 'components');
+const STORIES_DIR = path.join(ROOT_DIR, 'stories');
 const THEME_GENERATOR_ENTRY = path.join(SRC_DIR, 'core/_theme-generator.scss');
 const MAIN_ENTRY = path.join(SRC_DIR, 'main.scss');
 
@@ -28,6 +31,48 @@ const REQUIRED_SEMANTIC_TOKENS = [
   'status-danger-text',
 ];
 
+const EXPECTED_COMPONENT_BLOCKS = [
+  '.ds-demo-chip',
+  // Bloque UI A (Integrante 1)
+  '.ds-button',
+  '.ds-field',
+  '.ds-badge',
+  '.ds-card',
+  // Bloque UI B (Integrante 2)
+  '.ds-modal',
+  '.ds-table',
+  '.ds-tabs',
+  '.ds-alert',
+  // Bloque UI C (Integrante 3)
+  '.ds-navbar',
+  '.ds-dropdown',
+  '.ds-toast',
+  '.ds-avatar',
+];
+
+const EXPECTED_VARIANT_SELECTORS = [
+  '.ds-button--primary',
+  '.ds-button--danger',
+  '.ds-button--lg',
+  '.ds-field--focus',
+  '.ds-field--error',
+  '.ds-badge--pill',
+  '.ds-card--elevated',
+  '.ds-modal--sm .ds-modal__title',
+  '.ds-modal--md .ds-modal__title',
+  '.ds-modal--lg .ds-modal__title',
+  '.ds-table--striped',
+  '.ds-table--compact',
+  '.ds-tabs--pills',
+  '.ds-tabs--full-width',
+  '.ds-alert--danger',
+  '.ds-navbar--sticky',
+  '.ds-dropdown--align-end',
+  '.ds-toast--success',
+  '.ds-avatar--xl',
+  '.ds-avatar--rounded',
+];
+
 function collectScssFiles(dir) {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
   const files = [];
@@ -44,19 +89,48 @@ function collectScssFiles(dir) {
   return files;
 }
 
-describe('SCSS Theme Build & DSL Core', () => {
+describe('SCSS Theme Build, Component Catalog & DSL Core', () => {
   describe('Full SCSS compilation', () => {
-    it('compiles src/main.scss without errors and emits CSS variables and components', () => {
+    it('compiles src/main.scss without errors and emits all 13 component blocks', () => {
       // Arrange
       const entry = MAIN_ENTRY;
 
       // Act
-      const result = sass.compile(entry, { style: 'expanded' });
+      const { css } = sass.compile(entry, { style: 'expanded' });
 
       // Assert
-      expect(result.css).toBeTruthy();
-      expect(result.css).toContain(':root');
-      expect(result.css).toContain('.ds-demo-chip');
+      expect(css).toBeTruthy();
+      expect(css).toContain(':root');
+      for (const selector of EXPECTED_COMPONENT_BLOCKS) {
+        expect(css).toContain(selector);
+      }
+    });
+
+    it('emits variant and size modifiers across Blocks A, B, and C', () => {
+      // Arrange
+      const entry = MAIN_ENTRY;
+
+      // Act
+      const { css } = sass.compile(entry, { style: 'expanded' });
+
+      // Assert
+      for (const selector of EXPECTED_VARIANT_SELECTORS) {
+        expect(css).toContain(selector);
+      }
+    });
+
+    it('scales Modal typography unconditionally across sm, md, and lg without media overrides', () => {
+      // Arrange
+      const modalEntry = path.join(COMPONENTS_DIR, '_modal.scss');
+
+      // Act
+      const { css } = sass.compile(modalEntry, { style: 'expanded' });
+
+      // Assert
+      expect(css).not.toContain('@media');
+      expect(css).toMatch(/\.ds-modal--sm\s+\.ds-modal__title\s*\{[^}]*font-size:\s*1rem;/);
+      expect(css).toMatch(/\.ds-modal--md\s+\.ds-modal__title\s*\{[^}]*font-size:\s*1\.563rem;/);
+      expect(css).toMatch(/\.ds-modal--lg\s+\.ds-modal__title\s*\{[^}]*font-size:\s*1\.953rem;/);
     });
 
     it('emits static design tokens and default light theme variables in :root', () => {
@@ -141,7 +215,7 @@ describe('SCSS Theme Build & DSL Core', () => {
     });
   });
 
-  describe('Modern Dart Sass architecture rules', () => {
+  describe('Modern Dart Sass & Storybook Catalog Rules', () => {
     it('does not use deprecated @import directives anywhere under src/', () => {
       // Arrange
       const scssFiles = collectScssFiles(SRC_DIR);
@@ -151,6 +225,40 @@ describe('SCSS Theme Build & DSL Core', () => {
       for (const filePath of scssFiles) {
         const content = fs.readFileSync(filePath, 'utf8');
         expect(content).not.toMatch(/^\s*@import\b/m);
+      }
+    });
+
+    it('enforces idiomatic DSL usage (core @use, @extend, @include, zero hardcoded colors) across all 13 components', () => {
+      // Arrange
+      const componentFiles = fs
+        .readdirSync(COMPONENTS_DIR)
+        .filter((f) => f.endsWith('.scss') && f !== '_index.scss');
+
+      // Act & Assert
+      expect(componentFiles).toHaveLength(13);
+      for (const file of componentFiles) {
+        const raw = fs.readFileSync(path.join(COMPONENTS_DIR, file), 'utf8');
+        const stripped = raw.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '');
+
+        expect(raw).toMatch(/@use\s+['"]\.\.\/core['"]\s+as\s+\*;/);
+        expect(stripped).toMatch(/@extend\s+%ds-/);
+        expect(stripped).toMatch(/@include\s+/);
+        expect(stripped).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+        expect(stripped).not.toMatch(/\brgba?\s*\(/);
+      }
+    });
+
+    it('ensures every Storybook file exports a uniform AllVariants gallery story', () => {
+      // Arrange
+      const storyFiles = fs
+        .readdirSync(STORIES_DIR)
+        .filter((f) => f.endsWith('.stories.js'));
+
+      // Act & Assert
+      expect(storyFiles).toHaveLength(13);
+      for (const file of storyFiles) {
+        const content = fs.readFileSync(path.join(STORIES_DIR, file), 'utf8');
+        expect(content).toMatch(/^export const AllVariants\s*=/m);
       }
     });
   });
