@@ -1,0 +1,108 @@
+@use '../core' as *;
+
+// Field / Input — etiqueta, control, texto de ayuda y mensaje de error.
+// Estados: default | focus (:focus-visible) | error (.ds-field--error) | disabled
+//
+// Placeholders justificados:
+//   %ds-reset      → normaliza box-sizing, márgenes y familia tipográfica.
+//   %ds-focus-ring → anillo de foco visible sobre el <input> (accesibilidad AA).
+//   (%ds-interactive no aplica: el input no debe mostrar cursor de puntero.)
+.ds-field {
+  @extend %ds-reset;
+
+  display: flex;
+  flex-direction: column;
+  gap: space(1);
+  width: 100%;
+
+  &__label {
+    @include text-style('sm', 'semibold');
+    color: theme-var('text-primary');
+  }
+
+  &__input {
+    @extend %ds-reset;
+    @extend %ds-focus-ring;
+
+    @include text-style('base', 'regular');
+
+    width: 100%;
+    padding: space(2) space(3);
+    color: theme-var('text-primary');
+    background-color: theme-var('bg-surface');
+    border: 1px solid theme-var('border-default');
+    border-radius: radius('md');
+    transition: border-color 150ms ease, background-color 150ms ease;
+
+    &::placeholder {
+      color: theme-var('text-secondary');
+    }
+
+    &:hover:not(:disabled):not(:focus-visible) {
+      border-color: theme-var('border-strong');
+    }
+
+    &:focus-visible {
+      border-color: theme-var('action-primary');
+    }
+
+    &:disabled {
+      background-color: theme-var('bg-subtle');
+      color: theme-var('text-secondary');
+      border-color: theme-var('border-default');
+      cursor: not-allowed;
+      opacity: 0.7;
+
+      &::placeholder {
+        color: theme-var('text-secondary');
+      }
+    }
+  }
+
+  &__helper {
+    @include text-style('xs', 'regular');
+    color: theme-var('text-secondary');
+  }
+
+  // El mensaje de error se declara siempre en el HTML y solo se muestra
+  // cuando el contenedor activa el estado de error.
+  &__error {
+    @include text-style('xs', 'medium');
+
+    display: none;
+    width: fit-content;
+    padding: space(1) space(2);
+    border-radius: radius('sm');
+  }
+
+  // --- Estado de error ------------------------------------------------------
+  &--error {
+    .ds-field__label {
+      color: theme-var('status-danger-text');
+    }
+
+    .ds-field__input {
+      color: theme-var('text-primary');
+      background-color: theme-var('status-danger-bg');
+      border-color: theme-var('status-danger-text');
+    }
+
+    .ds-field__helper {
+      color: theme-var('status-danger-text');
+    }
+
+    .ds-field__error {
+      display: inline-flex;
+      background-color: theme-var('status-danger-bg');
+      color: theme-var('status-danger-text');
+    }
+  }
+
+  // En pantallas medianas el campo gana altura y respiración sin cambiar de
+  // tokens: demuestra el uso de `respond-to` del core.
+  @include respond-to('md') {
+    &__input {
+      padding: space(3) space(4);
+    }
+  }
+}
